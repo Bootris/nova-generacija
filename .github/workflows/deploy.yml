@@ -1,0 +1,183 @@
+name: Test i deploy
+
+# Svaki push na `main` (i ručno: Actions → Test i deploy → Run workflow) pušta
+# testove, a ako prođu, šalje kod na produkcijski server i pokreće
+# bin/deploy-production.sh. Pull requestovi prolaze samo kroz testove.
+#
+# Potrebno u Settings → Secrets and variables → Actions:
+#   Secrets:   DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY, DEPLOY_KNOWN_HOSTS
+#   Variables: DEPLOY_PATH (npr. /var/www/novageneracija.rs), DEPLOY_URL (npr. https://novageneracija.rs)
+# Dok nisu podešeni, deploy se preskače uz upozorenje, a testovi i dalje rade.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# Nikad dva deploya odjednom; novi čeka da se stari završi.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('test-{0}', github.ref) || 'production-deploy' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Testovi
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, intl, pdo_sqlite, sqlite3, fileinfo, zip
+          coverage: none
+
+      - uses: actions/cache@v4
+        with:
+          path: vendor
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
+      - run: composer install --no-interaction --no-progress --prefer-dist
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+
+      # Blade pogledi traže Vite manifest.
+      - run: npm run build
+
+      - name: Pripremi .env
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - run: php artisan test
+
+  config:
+    name: Provera podešavanja za deploy
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - id: check
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+          DEPLOY_URL: ${{ vars.DEPLOY_URL }}
+        run: |
+          missing=""
+          for name in DEPLOY_HOST DEPLOY_USER DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS DEPLOY_PATH DEPLOY_URL; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Deploy preskočen, nedostaje:$missing (Settings → Secrets and variables → Actions)."
+            exit 0
+          fi
+          # Prazan ili plitak DEPLOY_PATH bi poslao rsync --delete u pogrešan folder na serveru.
+          case "$DEPLOY_PATH" in
+            /*/?*) ;;
+            *) echo "::error::DEPLOY_PATH mora biti apsolutna putanja dublja od korena, npr. /var/www/novageneracija.rs"; exit 1 ;;
+          esac
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    name: Deploy na produkciju
+    needs: config
+    if: needs.config.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: ${{ vars.DEPLOY_URL }}
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+      DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Podesi SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+
+      # Fajlovi koji žive samo na serveru (.env, baza, storage, vendor, build) se
+      # isključuju, a rsync ne briše isključene fajlove, pa ostaju netaknuti.
+      # Folderi u storage/ i bootstrap/cache se prenose (prazni), da postoje i pri prvom deployu.
+      - name: Rsync kod na server
+        run: |
+          rsync -rlptz --delete \
+            -e "ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes" \
+            --exclude '/.git' \
+            --exclude '/.github' \
+            --exclude '/.ai-context' \
+            --exclude '/node_modules' \
+            --exclude '/vendor' \
+            --include '/.env.example' \
+            --exclude '/.env' \
+            --exclude '/.env.*' \
+            --include '/storage/' \
+            --include '/storage/**/' \
+            --include '/storage/**/.gitignore' \
+            --exclude '/storage/**' \
+            --include '/bootstrap/cache/.gitignore' \
+            --exclude '/bootstrap/cache/*' \
+            --exclude '/public/build' \
+            --exclude '/public/storage' \
+            --exclude '/public/hot' \
+            --exclude '/database/*.sqlite' \
+            --exclude '/database/*.sqlite-*' \
+            ./ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
+
+      - name: Rebuild na serveru (composer, build, backup baze, migracije, cache)
+        run: |
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes \
+            "$DEPLOY_USER@$DEPLOY_HOST" "bash '$DEPLOY_PATH/bin/deploy-production.sh'"
+
+      - name: Smoke test
+        env:
+          DEPLOY_URL: ${{ vars.DEPLOY_URL }}
+        run: |
+          base="${DEPLOY_URL%/}"
+          for path in /up /sr /en; do
+            ok=""
+            for _ in $(seq 1 10); do
+              code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$base$path" || true)
+              [ "$code" = 200 ] && { ok=1; break; }
+              sleep 3
+            done
+            [ -n "$ok" ] || { echo "::error::GET $base$path → $code"; exit 1; }
+            echo "GET $base$path → 200"
+          done
+
+      - name: Rezime
+        if: always()
+        run: |
+          {
+            echo "### Deploy na produkciju"
+            echo ""
+            echo "- Commit: \`${GITHUB_SHA::7}\`"
+            echo "- Pokrenuo: @${{ github.triggering_actor }}"
+            echo "- Status: ${{ job.status }}"
+          } >> "$GITHUB_STEP_SUMMARY"
