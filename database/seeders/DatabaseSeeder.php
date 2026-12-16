@@ -63,6 +63,8 @@ class DatabaseSeeder extends Seeder
             'hero_subtitle' => 'Nova Generacija je udruženje iz Niša. Gradimo moderno, odgovorno i solidarno društvo, u kojem svaki pojedinac ima priliku da doprinese i bude deo promena.',
             'hero_subtitle_en' => 'Nova Generacija is an association from Niš, Serbia. We are building a modern, responsible and caring society in which everyone has the chance to contribute and be part of change.',
             'hero_image_alt' => 'Niška tvrđava i most preko Nišave',
+            'hero_layout' => 'split',
+            'hero_effect' => true,
 
             // Only the numbers we know are real; the team adds the rest in the admin.
             'stats' => [
@@ -93,8 +95,8 @@ class DatabaseSeeder extends Seeder
             'newsletter_intro' => 'Jednom mesečno: novi tekstovi, aktivnosti i pozivi da se uključiš.',
             'newsletter_intro_en' => 'Once a month: new texts, activities and invitations to get involved.',
 
-            'seo_description' => 'Nova Generacija je udruženje mladih iz Niša. Programi, aktivnosti, analize i javne politike, Forum i prijava za članstvo i volontiranje.',
-            'seo_description_en' => 'Nova Generacija is a youth association from Niš, Serbia: programmes, activities, analysis and policy, the Forum, and how to join or volunteer.',
+            'seo_description' => 'Nova Generacija je udruženje mladih iz Niša. Programi, aktivnosti, analize, javne politike i blog, prijava za članstvo i volontiranje.',
+            'seo_description_en' => 'Nova Generacija is a youth association from Niš, Serbia: programmes, activities, analysis, policy and the blog, and how to join or volunteer.',
         ];
 
         foreach ($defaults as $key => $value) {

@@ -21,15 +21,18 @@ class SitemapController extends Controller
         };
 
         $add(fn ($l) => lroute('home', [], $l), null, '1.0');
-        foreach (['about', 'team', 'partners', 'programs.index', 'analysis.index', 'policy.index',
-            'activities.index', 'forum.index', 'blog.index', 'media', 'campaigns.index', 'join', 'contact'] as $name) {
+        foreach (['about', 'team', 'partners', 'programs.index',
+            'activities.index', 'blog.index', 'media', 'campaigns.index', 'join', 'contact'] as $name) {
             $add(fn ($l) => lroute($name, [], $l), null, '0.8');
         }
 
         Program::visible()->get()->each(fn ($m) => $add(fn ($l) => $m->url($l), $m->updated_at, '0.7'));
         Post::published()->get()->each(fn ($m) => $add(fn ($l) => $m->url($l), $m->updated_at));
         Activity::published()->get()->each(fn ($m) => $add(fn ($l) => $m->url($l), $m->updated_at));
-        Conference::published()->get()->each(fn ($m) => $add(fn ($l) => $m->url($l), $m->updated_at, '0.7'));
+        if (config('site.features.forum')) {
+            $add(fn ($l) => lroute('forum.index', [], $l), null, '0.6');
+            Conference::published()->get()->each(fn ($m) => $add(fn ($l) => $m->url($l), $m->updated_at, '0.7'));
+        }
         Campaign::published()->get()->each(fn ($m) => $add(fn ($l) => $m->url($l), $m->updated_at));
         Page::all()->each(fn ($m) => $add(fn ($l) => $m->url($l), $m->updated_at, '0.3'));
 

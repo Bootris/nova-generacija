@@ -20,6 +20,7 @@ class PostsTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn ($query) => $query->with(['category', 'author']))
             ->defaultSort('updated_at', 'desc')
             ->columns([
                 ImageColumn::make('featured_image')->label('')->disk('public')->square(),
@@ -28,7 +29,7 @@ class PostsTable
                     ->searchable(['title', 'title_en'])
                     ->sortable()
                     ->wrap()
-                    ->description(fn (Post $r): string => Post::TYPES[$r->type] ?? $r->type),
+                    ->description(fn (Post $r): ?string => $r->category?->name),
                 TextColumn::make('author_display')
                     ->label('Autor')
                     ->state(fn (Post $r) => $r->author_display)

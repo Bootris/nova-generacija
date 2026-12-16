@@ -97,3 +97,74 @@ const flash = document.querySelector('[data-flash]');
 if (flash && !window.location.hash) {
     flash.scrollIntoView({ block: 'center' });
 }
+
+// Muted looping videos (x-media autoplay): play only while on screen and
+// never for visitors who asked for reduced motion -------------------------
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const playQuietly = (video) => {
+    // Browsers may refuse autoplay (data saver, low power); the poster stays, which is fine.
+    video.play().catch(() => {});
+};
+
+const autoVideos = document.querySelectorAll('video[data-autoplay]');
+if (autoVideos.length && !reduceMotion && 'IntersectionObserver' in window) {
+    const watcher = new IntersectionObserver((entries) => {
+        entries.forEach(({ target: video, isIntersecting }) => {
+            if (video.dataset.userPaused) return;
+            if (isIntersecting) {
+                playQuietly(video);
+            } else if (!video.paused) {
+                video.dataset.autoPausing = '1';
+                video.pause();
+            }
+        });
+    }, { threshold: 0.2 });
+
+    autoVideos.forEach((video) => {
+        // A pause from the visitor (native controls) sticks until they press play.
+        video.addEventListener('pause', () => {
+            if (video.dataset.autoPausing) delete video.dataset.autoPausing;
+            else if (video.controls) video.dataset.userPaused = '1';
+        });
+        video.addEventListener('play', () => {
+            if (video.controls) delete video.dataset.userPaused;
+        });
+        watcher.observe(video);
+    });
+}
+
+// Home hero: rotating messages + one button that stops all motion --------
+const hero = document.querySelector('[data-hero]');
+if (hero) {
+    const messages = [...(hero.querySelector('[data-rotator]')?.children ?? [])];
+    const videos = hero.querySelectorAll('video');
+    const toggle = hero.querySelector('[data-hero-pause]');
+    let current = 0;
+    let timer = null;
+
+    const next = () => {
+        messages[current].removeAttribute('data-active');
+        current = (current + 1) % messages.length;
+        messages[current].setAttribute('data-active', '');
+    };
+
+    const setPaused = (paused) => {
+        hero.classList.toggle('is-paused', paused);
+        clearInterval(timer);
+        timer = !paused && messages.length > 1 ? setInterval(next, 5000) : null;
+        videos.forEach((video) => {
+            video.dataset.userPaused = paused ? '1' : '';
+            if (paused) video.pause();
+            else playQuietly(video);
+        });
+        if (toggle) {
+            toggle.setAttribute('aria-pressed', String(paused));
+            toggle.setAttribute('aria-label', paused ? toggle.dataset.labelPlay : toggle.dataset.labelPause);
+        }
+    };
+
+    toggle?.addEventListener('click', () => setPaused(!hero.classList.contains('is-paused')));
+    if (reduceMotion) setPaused(true);
+    else if (messages.length > 1) timer = setInterval(next, 5000);
+}

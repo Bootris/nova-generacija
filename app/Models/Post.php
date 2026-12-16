@@ -12,29 +12,17 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
 /**
- * Publications: analyses, policy papers and blog posts. One table, one
- * workflow; `type` decides the section of the site the text appears in.
+ * Blog texts. Analyses and policy papers are blog categories
+ * (config('site.publication_categories')), not separate sections.
  */
 class Post extends Model
 {
     use HasEditorialStatus, HasImages, HasSlug, HasTranslations;
 
-    public const TYPE_ANALYSIS = 'analysis';
-
-    public const TYPE_POLICY = 'policy';
-
-    public const TYPE_BLOG = 'blog';
-
-    public const TYPES = [
-        self::TYPE_ANALYSIS => 'Analiza',
-        self::TYPE_POLICY => 'Javna politika',
-        self::TYPE_BLOG => 'Blog',
-    ];
-
     protected $fillable = [
-        'type', 'title', 'title_en', 'slug', 'excerpt', 'excerpt_en', 'body', 'body_en',
+        'title', 'title_en', 'slug', 'excerpt', 'excerpt_en', 'body', 'body_en',
         'category_id', 'program_id', 'user_id', 'author_name', 'status', 'editor_note', 'published_at',
-        'featured_image', 'image_alt', 'attachment', 'video_url', 'show_on_home',
+        'featured_image', 'featured_video', 'image_alt', 'attachment', 'video_url', 'show_on_home',
         'seo_title', 'seo_title_en', 'seo_description', 'seo_description_en',
     ];
 
@@ -77,19 +65,20 @@ class Post extends Model
             ->where('published_at', '<=', now());
     }
 
-    public function scopeOfType(Builder $query, string|array $type): Builder
+    /** Texts in (or outside) the "Analize i javne politike" categories. */
+    public function scopePublications(Builder $query, bool $inside = true): Builder
     {
-        return $query->whereIn('type', (array) $type);
+        $slugs = config('site.publication_categories', []);
+
+        return $inside
+            ? $query->whereHas('category', fn (Builder $q) => $q->whereIn('slug', $slugs))
+            : $query->where(fn (Builder $q) => $q->whereNull('category_id')
+                ->orWhereHas('category', fn (Builder $c) => $c->whereNotIn('slug', $slugs)));
     }
 
     public function url(?string $locale = null): string
     {
-        return lroute($this->type . '.show', ['slug' => $this->slug], $locale);
-    }
-
-    public function typeLabel(): string
-    {
-        return __('site.types.' . $this->type);
+        return lroute('blog.show', ['slug' => $this->slug], $locale);
     }
 
     public function getAuthorDisplayAttribute(): ?string

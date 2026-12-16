@@ -68,6 +68,8 @@ return [
     | Blog categories created on first seed (name SR => name EN).
     */
     'categories' => [
+        'Analize' => 'Analysis',
+        'Javne politike' => 'Policy',
         'Mladi i zajednica' => 'Youth and community',
         'Obrazovanje' => 'Education',
         'Prava i jednakost' => 'Rights and equality',
@@ -77,8 +79,26 @@ return [
     ],
 
     /*
+    | Blog categories shown as "Analize i javne politike" on the home page
+    | (slugs of rows in `categories`; they used to be separate sections).
+    */
+    'publication_categories' => ['analize', 'javne-politike'],
+
+    /*
+    | Optional sections. The Forum (conference editions) is off: its pages,
+    | menu item, home block and admin module are hidden; data stays in the DB.
+    */
+    'features' => [
+        'forum' => (bool) env('FEATURE_FORUM', false),
+    ],
+
+    /*
     | Fixed pages (slugs of rows in the `pages` table).
     */
+    // Largest video the admin accepts, in KB (hero background, featured videos).
+    // PHP's own limit is raised in public/.user.ini; nginx needs client_max_body_size to match.
+    'video_max_kb' => (int) env('UPLOAD_MAX_KB', 40960),
+
     'pages' => [
         'privacy' => 'politika-privatnosti',
         'cookies' => 'politika-kolacica',

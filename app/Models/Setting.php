@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Cache;
 class Setting extends Model
 {
     /** Settings that hold structured data (repeaters) and are stored as JSON. */
-    public const JSON_KEYS = ['stats'];
+    public const JSON_KEYS = ['stats', 'hero_messages'];
 
     protected $fillable = ['key', 'value'];
 

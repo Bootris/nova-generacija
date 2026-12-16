@@ -53,17 +53,19 @@ class DemoContentSeeder extends Seeder
             ]);
         }
 
+        // Analyses and policy papers are blog categories; they are listed without a photo.
         $posts = [
-            [Post::TYPE_ANALYSIS, 'Primer: Položaj mladih na tržištu rada u Nišu', 'Example: Young people on the labour market in Niš', 'Mladi', null, 5],
-            [Post::TYPE_ANALYSIS, 'Primer: Šta su pokazala posmatranja izbora', 'Example: What election observation showed', 'Praćenje izbora', null, 20],
-            [Post::TYPE_POLICY, 'Primer: Predlog za lokalni omladinski budžet', 'Example: A proposal for a local youth budget', 'Mladi', null, 35],
-            [Post::TYPE_BLOG, 'Primer: Zašto sam postala volonterka', 'Example: Why I became a volunteer', null, 'Mladi i zajednica', 3],
-            [Post::TYPE_BLOG, 'Primer: Niš kakav želimo za deset godina', 'Example: The Niš we want in ten years', null, 'Lokalna sredina', 15],
+            ['Primer: Položaj mladih na tržištu rada u Nišu', 'Example: Young people on the labour market in Niš', 'Mladi', 'Analize', 5],
+            ['Primer: Šta su pokazala posmatranja izbora', 'Example: What election observation showed', 'Praćenje izbora', 'Analize', 20],
+            ['Primer: Predlog za lokalni omladinski budžet', 'Example: A proposal for a local youth budget', 'Mladi', 'Javne politike', 35],
+            ['Primer: Zašto sam postala volonterka', 'Example: Why I became a volunteer', null, 'Mladi i zajednica', 3],
+            ['Primer: Niš kakav želimo za deset godina', 'Example: The Niš we want in ten years', null, 'Lokalna sredina', 15],
         ];
 
-        foreach ($posts as [$type, $title, $titleEn, $programTitle, $category, $daysAgo]) {
+        foreach ($posts as [$title, $titleEn, $programTitle, $category, $daysAgo]) {
+            $isPublication = in_array($category, ['Analize', 'Javne politike'], true);
+
             Post::create([
-                'type' => $type,
                 'title' => $title,
                 'title_en' => $titleEn,
                 'excerpt' => 'Kratak uvod u tekst: dve rečenice koje objašnjavaju o čemu je reč i zašto je važno.',
@@ -71,12 +73,12 @@ class DemoContentSeeder extends Seeder
                 'body' => $lorem,
                 'body_en' => $loremEn,
                 'program_id' => $programTitle ? $program($programTitle) : null,
-                'category_id' => $category ? Category::where('name', $category)->value('id') : null,
+                'category_id' => Category::where('name', $category)->value('id'),
                 'author_name' => 'Ime Prezime',
                 'status' => Post::STATUS_PUBLISHED,
                 'published_at' => now()->subDays($daysAgo),
-                'featured_image' => $type === Post::TYPE_BLOG ? $this->media($daysAgo < 10 ? 'nis-nisava-noc.jpg' : 'nis-tvrdjava-cb.jpg', 'posts') : null,
-                'show_on_home' => $type === Post::TYPE_BLOG,
+                'featured_image' => $isPublication ? null : $this->media($daysAgo < 10 ? 'nis-nisava-noc.jpg' : 'nis-tvrdjava-cb.jpg', 'posts'),
+                'show_on_home' => ! $isPublication,
             ]);
         }
 

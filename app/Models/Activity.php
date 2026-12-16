@@ -26,7 +26,7 @@ class Activity extends Model
 
     protected $fillable = [
         'title', 'title_en', 'slug', 'kind', 'happened_on', 'location', 'body', 'body_en',
-        'featured_image', 'image_alt', 'gallery', 'program_id', 'user_id', 'status', 'editor_note',
+        'featured_image', 'featured_video', 'image_alt', 'gallery', 'program_id', 'user_id', 'status', 'editor_note',
     ];
 
     protected function casts(): array

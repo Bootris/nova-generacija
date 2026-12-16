@@ -38,6 +38,21 @@ class Images
             ->helperText('Do 30 fotografija; prevuci da promeniš redosled. Fotografije se automatski smanjuju.');
     }
 
+    /**
+     * A short looping video that can stand in for a photo. MP4/WebM only:
+     * those are the formats every browser plays without a plugin.
+     */
+    public static function video(string $name, string $directory, string $label = 'Video umesto fotografije (opciono)'): FileUpload
+    {
+        return FileUpload::make($name)
+            ->label($label)
+            ->disk('public')
+            ->directory($directory)
+            ->acceptedFileTypes(['video/mp4', 'video/webm'])
+            ->maxSize((int) config('site.video_max_kb'))
+            ->helperText('MP4 ili WebM, do ' . intdiv((int) config('site.video_max_kb'), 1024) . ' MB. Kratak snimak (10–30 sekundi) izgleda najbolje. Fotografija i dalje služi kao slika dok se video učitava i za deljenje na mrežama.');
+    }
+
     public static function alt(string $name = 'image_alt'): TextInput
     {
         return TextInput::make($name)

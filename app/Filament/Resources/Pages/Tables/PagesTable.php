@@ -26,7 +26,7 @@ class PagesTable
                 Action::make('preview')->label('Pogledaj')->icon(Heroicon::OutlinedEye)->color('gray')
                     ->url(fn (Page $r) => $r->url('sr'))->openUrlInNewTab(),
                 EditAction::make(),
-                DeleteAction::make()->hidden(fn (Page $r) => in_array($r->slug, config('site.pages'), true)),
+                DeleteAction::make(),
             ]);
     }
 }

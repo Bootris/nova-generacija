@@ -17,6 +17,12 @@ class Page extends Model
 
     protected $fillable = ['title', 'title_en', 'slug', 'body', 'body_en'];
 
+    /** Privacy and cookie policy: every form links to them, so they keep their address and cannot be deleted. */
+    public function isFixed(): bool
+    {
+        return in_array($this->slug, config('site.pages'), true);
+    }
+
     public function url(?string $locale = null): string
     {
         return match ($this->slug) {

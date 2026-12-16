@@ -40,11 +40,11 @@ fotografija, oblasti rada, vesti iz medija, poznate ličnosti, prijava na newsle
 | Element na pupin.org | Za Novu Generaciju |
 |---|---|
 | Hero sa jednom rečenicom o misiji | Zadržava se, poruka o mladima i zajednici |
-| Analysis i Policy | ~~Spaja se u Blog~~ → **zadržavaju se kao Analize i Javne politike** (vidi izmene) |
+| Analysis i Policy | **Spaja se u Blog**, kao kategorije Analize i Javne politike (vidi izmene) |
 | Activities (kratki izveštaji sa događaja) | Zadržava se kao Aktivnosti |
 | Capabilities (oblasti rada) | Zadržava se kao Programi |
 | Latest News (linkovi ka medijima) | Zadržava se kao "O nama u medijima" |
-| Pupin Forum | ~~Izbacuje se~~ → **zadržava se kao Forum** (konferencije, unose se iz admina) |
+| Pupin Forum | **Izbacuje se sa sajta**; modul i podaci ostaju i mogu se ponovo uključiti (vidi izmene) |
 | Fellowship | Izbacuje se |
 | Notable People | Izbacuje se, umesto toga Tim |
 | Newsletter | Zadržava se |
@@ -66,13 +66,10 @@ Glavni meni (posle izmena), a "Pridruži se" je istaknuto dugme desno u meniju:
 3. Programi
    - Jedna podstranica po oblasti (mladi, osnaživanje žena, porodica, ljudska i
      manjinska prava, obrazovanje, kultura, zdravlje, praćenje izbora)
-4. Analize
-5. Javne politike
-6. Aktivnosti (kratki izveštaji sa radionica, predavanja i akcija)
-7. Forum (konferencije, svako izdanje kao posebna stranica)
-8. Blog (duži tekstovi i stavovi)
-9. U medijima (linkovi ka tekstovima o nama)
-10. Pridruži se (dugme)
+4. Aktivnosti (kratki izveštaji sa radionica, predavanja i akcija)
+5. Blog (analize, javne politike i duži tekstovi i stavovi, po kategorijama)
+6. U medijima (linkovi ka tekstovima o nama)
+7. Pridruži se (dugme)
 
 Van menija, u footeru: Kampanje (tu prelazi peticija), Kontakt, Politika privatnosti,
 Politika kolačića, Instagram, TikTok, Facebook i newsletter.
@@ -82,20 +79,19 @@ Raspored naslovne, odozgo nadole:
 1. Hero: jedna rečenica o misiji, fotografija, dugmad "Pridruži se" i "Naši programi"
 2. Brojke: broj članova, radionica, projekata, gradova gde su praćeni izbori (stvarne brojke daje tim)
 3. Programi: 4 do 6 kartica
-4. Najnovije analize i javne politike
+4. Najnovije analize i javne politike (tekstovi iz tih kategorija bloga)
 5. Najnovije aktivnosti: 4 kartice
-6. Forum: najava sledećeg ili poslednjeg izdanja
-7. Sa bloga: 2 istaknuta teksta
-8. Traka fotografija
-9. U medijima: karusel linkova
-10. Poziv "Pridruži se" preko cele širine
-11. Partneri, newsletter i footer
+6. Sa bloga: 2 istaknuta teksta iz ostalih kategorija
+7. Traka fotografija
+8. U medijima: karusel linkova
+9. Poziv "Pridruži se" preko cele širine
+10. Partneri, newsletter i footer
 
 ## Stranice i sadržaj
 
 | Stranica | Šta sadrži | Ko daje sadržaj |
 |---|---|---|
-| Početna | Hero, brojke, programi, analize, aktivnosti, forum, blog, mediji, poziv na članstvo | Generiše se iz ostalih stranica |
+| Početna | Hero, brojke, programi, analize, aktivnosti, blog, mediji, poziv na članstvo | Generiše se iz ostalih stranica |
 | O nama | Misija u 3 rečenice, istorijat, vrednosti, nepartijski stav | Upravni odbor |
 | Tim | Fotografija, ime, uloga i 1 rečenica za svakog člana | Svaki član za sebe |
 | Partneri | Logoi institucija i organizacija sa kojima sarađujemo | Koordinator projekata |
@@ -236,12 +232,35 @@ menjaju u admin panelu i konfiguraciji.
 ## Izmene i odluke (16. 12. 2026.)
 
 1. **Logo je dobijen** (puna, bela i favicon verzija). Glavna plava se uzima iz logoa: #022F70.
-2. **Struktura prati pupin.org**: About, Analysis, Policy, Activities, Forum, News. Analize i
-   Javne politike su posebne sekcije (ne spajaju se u Blog); Blog ostaje za duže tekstove i stavove.
-3. **Forum** (po uzoru na Pupin Forum) se zadržava: svako održano ili najavljeno izdanje
-   konferencije dodaje se iz admin panela (Sadržaj → Forum) kao posebna stranica.
+2. ~~Struktura prati pupin.org: Analize i Javne politike su posebne sekcije.~~ Zamenjeno
+   odlukom 7.
+3. ~~Forum se zadržava.~~ Zamenjeno odlukom 8.
 4. **Dva jezika, jasno odvojena: srpski (latinica) i engleski.** Svaka stranica ima adresu
    na oba jezika (/sr/…, /en/…), prekidač jezika u zaglavlju, a sav sadržaj u adminu ima
    polja za SR i EN. Ako EN prevod nije unet, prikazuje se srpski tekst.
 5. **Nema donacija**: stranica "Podrži nas" i podaci za uplatu se izbacuju.
 6. Tekstovi sa sadašnjeg sajta koriste se umesto izmišljenog teksta — vidi [CONTENT.md](CONTENT.md).
+
+### Izmene posle pregleda sajta (16. 12. 2026.)
+
+Pregled sajta je pokazao da struktura preuzeta od pupin.org Novu Generaciju predstavlja
+više kao think tank nego kao udruženje mladih. Zato:
+
+7. **Analize i Javne politike se spajaju u Blog**, kao kategorije „Analize“ i „Javne
+   politike“. Na naslovnoj ostaje odeljak „Analize i javne politike“ sa tekstovima iz tih
+   kategorija. Stare adrese (/sr/analize, /sr/javne-politike, /en/analysis, /en/policy i
+   njihovi tekstovi) trajno (301) vode na blog.
+8. **Forum se sklanja sa sajta**: nema ga u meniju, na naslovnoj, u footeru ni u sitemap-u,
+   a modul u adminu je sakriven. Podaci i kod ostaju; Forum se ponovo uključuje sa
+   `FEATURE_FORUM=true` u `.env`.
+9. Meni: Početna, O nama, Programi, Aktivnosti, Blog, U medijima i dugme „Pridruži se“ (Kontakt je
+   u padajućem meniju O nama i u footeru).
+10. Stranice „Podrži nas“ i dalje nema (odluka 5). Redosled naslovne ostaje kao gore.
+11. Brojke na naslovnoj se menjaju u adminu (Podešavanja → Početna); stvarne brojke za
+    članove, radionice i projekte daje tim. Program „Praćenje izbora“ već postoji.
+12. **Video umesto fotografije**: uvodna sekcija naslovne može da ima video u pozadini
+    (vrti se u krug, bez zvuka), raspored „desni deo“ ili „preko cele širine“ (tekst uvek
+    ispred), opcioni futuristički efekat i poruke koje se smenjuju sa glavnom porukom.
+    Tekstovi, aktivnosti i kampanje mogu da imaju video umesto glavne fotografije.
+    Posetilac uvek može da zaustavi pokret; uz „smanji pokrete“ ništa ne kreće samo.
+13. Uputstvo za admin panel je u samom adminu (stavka „Uputstvo“) i u `docs/UPUTSTVO.md`.

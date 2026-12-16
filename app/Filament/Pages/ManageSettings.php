@@ -11,6 +11,8 @@ use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Forms\Components\ToggleButtons;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Section;
@@ -43,6 +45,9 @@ class ManageSettings extends Page
     /** @var array<string, mixed>|null */
     public ?array $data = [];
 
+    /** Values a fresh install shows before anything is saved (the site reads the same fallbacks). */
+    private const DEFAULTS = ['hero_layout' => 'split', 'hero_effect' => true];
+
     public static function canAccess(): bool
     {
         return auth()->user()?->isAdmin() ?? false;
@@ -50,7 +55,7 @@ class ManageSettings extends Page
 
     public function mount(): void
     {
-        $this->form->fill(Setting::allCached());
+        $this->form->fill(array_merge(self::DEFAULTS, Setting::allCached()));
     }
 
     public function form(Schema $schema): Schema
@@ -106,9 +111,39 @@ class ManageSettings extends Page
                                                 ->maxLength(140),
                                             Textarea::make("hero_subtitle{$s}")->label('Podnaslov')->rows(3)->maxLength(400),
                                         ]),
+                                        Repeater::make('hero_messages')
+                                            ->label('Poruke koje se smenjuju (opciono)')
+                                            ->helperText('Glavna poruka se na svakih nekoliko sekundi smenjuje sa ovim porukama. Prazno = stoji samo glavna poruka.')
+                                            ->schema([
+                                                TextInput::make('text')->label('Poruka (SR)')->required()->maxLength(140),
+                                                TextInput::make('text_en')->label('Poruka (EN)')->maxLength(140),
+                                            ])
+                                            ->columns(2)
+                                            ->maxItems(4)
+                                            ->reorderable()
+                                            ->addActionLabel('Dodaj poruku')
+                                            ->defaultItems(0),
+                                    ]),
+                                Section::make('Pozadina uvodne sekcije')
+                                    ->description('Fotografija ili video iza glavne poruke. Tekst je uvek ispred.')
+                                    ->columns(2)
+                                    ->components([
                                         Images::upload('hero_image', 'branding', 'Fotografija')
-                                            ->helperText('Široka fotografija, ljudi u akciji ili Niš. Prazno = podrazumevana fotografija.'),
-                                        Textarea::make('hero_image_alt')->label('Opis fotografije')->rows(1),
+                                            ->helperText('Široka fotografija, ljudi u akciji ili Niš. Prazno = podrazumevana fotografija. Uz video, fotografija se vidi dok se video učitava.'),
+                                        Images::video('hero_video', 'branding', 'Video u pozadini (opciono)')
+                                            ->helperText('Ako je dodat, prikazuje se umesto fotografije i vrti se u krug, bez zvuka. MP4 ili WebM, do ' . intdiv((int) config('site.video_max_kb'), 1024) . ' MB; najbolje 10–20 sekundi.'),
+                                        Textarea::make('hero_image_alt')->label('Opis fotografije / videa')->rows(1)->columnSpanFull(),
+                                        ToggleButtons::make('hero_layout')
+                                            ->label('Raspored')
+                                            ->options([
+                                                'split' => 'Desni deo (tekst levo)',
+                                                'full' => 'Preko cele širine (tekst preko videa)',
+                                            ])
+                                            ->inline()
+                                            ->required(),
+                                        Toggle::make('hero_effect')
+                                            ->label('Futuristički efekat')
+                                            ->helperText('Plava obrada boje, tanka svetleća mreža i lagano zumiranje preko fotografije ili videa.'),
                                     ]),
                                 Section::make('Brojke')
                                     ->description('Prikazuju se ispod uvodne sekcije, samo ako su unete. Unosi samo stvarne brojke.')

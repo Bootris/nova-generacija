@@ -1,9 +1,9 @@
 @props(['post'])
 
-{{-- Analysis / policy listing row (pupin.org-style publication list). --}}
+{{-- Text as a list row (home: "Analize i javne politike", programme pages). --}}
 <article class="group relative grid gap-2 border-b border-line py-6 sm:grid-cols-[10rem_1fr] sm:gap-8">
     <div class="meta flex gap-3 sm:flex-col sm:gap-1">
-        <span class="font-semibold text-navy">{{ $post->typeLabel() }}</span>
+        @if ($post->category)<span class="font-semibold text-navy">{{ $post->category->tr('name') }}</span>@endif
         <time datetime="{{ $post->published_at?->toDateString() }}">{{ format_date($post->published_at) }}</time>
     </div>
     <div>

@@ -4,51 +4,57 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Post;
-use App\Models\Program;
 use Illuminate\Http\Request;
 
-/** Analyses, policy papers and the blog — `type` is set by the route. */
+/** The blog, analyses and policy papers included (as categories). */
 class PostController extends Controller
 {
-    public function index(Request $request, string $type)
+    public function index(Request $request)
     {
-        // Blog filters by category; analyses and policy papers by program (area of work).
-        $filterKey = $type === Post::TYPE_BLOG ? 'kategorija' : 'oblast';
-        $active = $request->query($filterKey);
+        $active = $request->query('kategorija');
 
-        $filters = $type === Post::TYPE_BLOG
-            ? Category::whereHas('posts', fn ($q) => $q->published()->ofType($type))->orderBy('name')->get()
-            : Program::visible()->whereHas('posts', fn ($q) => $q->published()->ofType($type))->get();
+        $filters = Category::whereHas('posts', fn ($q) => $q->published())->orderBy('name')->get();
 
-        $posts = Post::published()->ofType($type)
+        $posts = Post::published()
             ->with(['category', 'program', 'author'])
-            ->when($active, function ($query) use ($type, $active) {
-                $relation = $type === Post::TYPE_BLOG ? 'category' : 'program';
-                $query->whereHas($relation, fn ($q) => $q->where('slug', $active));
-            })
+            ->when($active, fn ($query) => $query->whereHas('category', fn ($q) => $q->where('slug', $active)))
             ->orderByDesc('published_at')
-            ->paginate($type === Post::TYPE_BLOG ? 9 : 12)
+            ->paginate(9)
             ->withQueryString();
 
-        return view('posts.index', compact('type', 'posts', 'filters', 'filterKey', 'active'));
+        return view('posts.index', compact('posts', 'filters', 'active'));
     }
 
-    public function show(Request $request, string $slug)
+    public function show(string $slug)
     {
-        // `type` is a route default; defaults arrive after URI parameters, so read it by name.
-        $type = $request->route('type');
-
-        $post = Post::published()->ofType($type)
+        $post = Post::published()
             ->with(['category', 'program', 'author'])
             ->where('slug', $slug)
             ->firstOrFail();
 
-        $related = Post::published()->ofType($type)
-            ->whereKeyNot($post->id)
-            ->orderByDesc('published_at')
-            ->take(3)
-            ->get();
+        // Same category first, topped up with the newest texts.
+        $related = Post::published()->with('category')->whereKeyNot($post->id)
+            ->where('category_id', $post->category_id)
+            ->orderByDesc('published_at')->take(3)->get();
 
-        return view('posts.show', compact('post', 'related', 'type'));
+        if ($related->count() < 3) {
+            $related = $related->concat(Post::published()->with('category')
+                ->whereKeyNot([$post->id, ...$related->modelKeys()])
+                ->orderByDesc('published_at')->take(3 - $related->count())->get());
+        }
+
+        return view('posts.show', compact('post', 'related'));
+    }
+
+    /** Old /analize and /javne-politike addresses → the blog (filtered by that category). */
+    public function legacy(Request $request)
+    {
+        // `category` is a route default; defaults arrive after URI parameters, so read both by name.
+        $category = $request->route('category');
+        $slug = $request->route('slug');
+
+        return $slug
+            ? redirect()->to(lroute('blog.show', ['slug' => $slug]), 301)
+            : redirect()->to(lroute('blog.index', ['kategorija' => $category]), 301);
     }
 }

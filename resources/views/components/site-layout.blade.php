@@ -25,6 +25,7 @@
     $brand['accent'] = $site['brand_accent'] ?? null ?: $brand['accent'];
 
     $nav = [
+        ['label' => __('site.nav.home'), 'href' => lroute('home'), 'exact' => true],
         ['label' => __('site.nav.about'), 'href' => lroute('about'), 'children' => [
             ['label' => __('site.nav.who_we_are'), 'href' => lroute('about')],
             ['label' => __('site.nav.team'), 'href' => lroute('team')],
@@ -32,18 +33,17 @@
             ['label' => __('site.nav.contact'), 'href' => lroute('contact')],
         ]],
         ['label' => __('site.nav.programs'), 'href' => lroute('programs.index')],
-        ['label' => __('site.nav.analysis'), 'href' => lroute('analysis.index')],
-        ['label' => __('site.nav.policy'), 'href' => lroute('policy.index')],
         ['label' => __('site.nav.activities'), 'href' => lroute('activities.index')],
-        ['label' => __('site.nav.forum'), 'href' => lroute('forum.index')],
+        config('site.features.forum') ? ['label' => __('site.nav.forum'), 'href' => lroute('forum.index')] : null,
         ['label' => __('site.nav.blog'), 'href' => lroute('blog.index')],
         ['label' => __('site.nav.media'), 'href' => lroute('media')],
     ];
+    $nav = array_values(array_filter($nav));
 
     $current = url()->current();
     $isActive = function (array $item) use ($current): bool {
         foreach (array_merge([$item], $item['children'] ?? []) as $link) {
-            if ($current === $link['href'] || str_starts_with($current, $link['href'] . '/')) {
+            if ($current === $link['href'] || (empty($item['exact']) && str_starts_with($current, $link['href'] . '/'))) {
                 return true;
             }
         }

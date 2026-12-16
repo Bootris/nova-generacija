@@ -40,10 +40,9 @@ class Overview extends StatsOverviewWidget
         $newApplications = MembershipApplication::where('status', 'new')->count();
         $unread = ContactMessage::whereNull('read_at')->count();
         $review = Post::awaitingReview()->count() + Activity::awaitingReview()->count();
-        $nextForum = Conference::published()->where('starts_at', '>=', now())->orderBy('starts_at')->first();
         $monthPosts = Post::published()->where('published_at', '>=', now()->startOfMonth())->count();
 
-        return [
+        $stats = [
             Stat::make('Nove prijave (Pridruži se)', $newApplications)
                 ->description($newApplications ? 'Čekaju odgovor' : 'Sve prijave su obrađene')
                 ->color($newApplications ? 'warning' : 'success')
@@ -62,9 +61,15 @@ class Overview extends StatsOverviewWidget
             Stat::make('Newsletter', NewsletterSubscriber::active()->count())
                 ->description('aktivnih pretplatnika')
                 ->url(route('filament.admin.resources.newsletter-subscribers.index')),
-            Stat::make('Sledeći forum', $nextForum?->edition ?: ($nextForum ? $nextForum->starts_at->format('d.m.Y') : '—'))
-                ->description($nextForum ? $nextForum->title : 'Nema najavljenog izdanja')
-                ->url(route('filament.admin.resources.conferences.index')),
         ];
+
+        if (config('site.features.forum')) {
+            $nextForum = Conference::published()->where('starts_at', '>=', now())->orderBy('starts_at')->first();
+            $stats[] = Stat::make('Sledeći forum', $nextForum?->edition ?: ($nextForum ? $nextForum->starts_at->format('d.m.Y') : '—'))
+                ->description($nextForum ? $nextForum->title : 'Nema najavljenog izdanja')
+                ->url(route('filament.admin.resources.conferences.index'));
+        }
+
+        return $stats;
     }
 }

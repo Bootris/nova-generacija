@@ -16,17 +16,20 @@ class HomeController extends Controller
     {
         $programs = Program::visible()->where('show_on_home', true)->take(6)->get();
 
-        $publications = Post::published()->ofType([Post::TYPE_ANALYSIS, Post::TYPE_POLICY])
-            ->with('program')->orderByDesc('published_at')->take(3)->get();
+        // Blog texts in the "Analize" and "Javne politike" categories.
+        $publications = Post::published()->publications()
+            ->with(['category', 'program'])->orderByDesc('published_at')->take(3)->get();
 
         $activities = Activity::published()->with('program')->orderByDesc('happened_on')->take(4)->get();
 
-        // Featured blog posts first, then the newest.
-        $blogPosts = Post::published()->ofType(Post::TYPE_BLOG)->with('category')
+        // The rest of the blog: featured first, then the newest.
+        $blogPosts = Post::published()->publications(false)->with('category')
             ->orderByDesc('show_on_home')->orderByDesc('published_at')->take(2)->get();
 
-        $forum = Conference::published()->where('starts_at', '>=', now()->startOfDay())->orderBy('starts_at')->first()
-            ?? Conference::published()->orderByDesc('starts_at')->first();
+        $forum = config('site.features.forum')
+            ? Conference::published()->where('starts_at', '>=', now()->startOfDay())->orderBy('starts_at')->first()
+                ?? Conference::published()->orderByDesc('starts_at')->first()
+            : null;
 
         $photos = Photo::visible()->take(10)->get();
         $mentions = MediaMention::where('show_on_home', true)->orderByDesc('published_on')->take(10)->get();

@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Pages\ManageSettings;
+use App\Filament\Resources\Pages\Pages\EditPage;
+use App\Filament\Resources\Pages\Pages\ListPages;
 use App\Filament\Resources\Posts\Pages\CreatePost;
 use App\Models\Activity;
 use App\Models\Campaign;
@@ -18,8 +21,12 @@ use App\Models\Photo;
 use App\Models\Post;
 use App\Models\Program;
 use App\Models\TeamMember;
+use App\Models\Setting;
 use App\Models\User;
+use Filament\Actions\DeleteAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -40,7 +47,7 @@ class AdminPanelTest extends TestCase
     private function makePost(array $attributes = []): Post
     {
         return Post::create($attributes + [
-            'type' => 'analysis', 'title' => 'Analiza', 'body' => '<p>x</p>',
+            'title' => 'Analiza', 'body' => '<p>x</p>',
             'status' => Post::STATUS_PUBLISHED, 'published_at' => now(),
         ]);
     }
@@ -79,7 +86,7 @@ class AdminPanelTest extends TestCase
 
         foreach ([
             '', '/posts', '/posts/create', '/activities', '/activities/create', '/programs', '/programs/create',
-            '/conferences', '/conferences/create', '/campaigns', '/campaigns/create', '/pages', '/pages/create',
+            '/campaigns', '/campaigns/create', '/pages', '/pages/create',
             '/categories', '/team-members', '/partners', '/media-mentions', '/photos',
             '/membership-applications', '/campaign-signatures', '/newsletter-subscribers', '/contact-messages',
             '/users', '/users/create', '/manage-settings',
@@ -88,6 +95,18 @@ class AdminPanelTest extends TestCase
         }
 
         $this->actingAs($admin)->get($this->url('/posts/' . Post::first()->id . '/edit'))->assertOk();
+    }
+
+    public function test_forum_module_is_hidden_while_the_forum_is_switched_off(): void
+    {
+        $admin = $this->user(User::ROLE_ADMIN);
+
+        $this->actingAs($admin)->get($this->url('/conferences'))->assertForbidden();
+        $this->actingAs($admin)->get($this->url())->assertOk()->assertDontSee('Forum (konferencije)');
+
+        config(['site.features.forum' => true]);
+        $this->actingAs($admin)->get($this->url('/conferences'))->assertOk();
+        $this->actingAs($admin)->get($this->url('/conferences/create'))->assertOk();
     }
 
     public function test_viewing_an_application_or_message_marks_it_read(): void
@@ -109,7 +128,7 @@ class AdminPanelTest extends TestCase
     {
         $editor = $this->user(User::ROLE_EDITOR);
 
-        foreach (['/posts', '/programs', '/conferences', '/membership-applications'] as $path) {
+        foreach (['/posts', '/programs', '/campaigns', '/membership-applications'] as $path) {
             $this->actingAs($editor)->get($this->url($path))->assertOk();
         }
         $this->actingAs($editor)->get($this->url('/users'))->assertForbidden();
@@ -142,7 +161,7 @@ class AdminPanelTest extends TestCase
     public function test_author_cannot_publish_a_text_only_send_it_for_review(): void
     {
         $author = $this->user(User::ROLE_AUTHOR);
-        $form = ['type' => 'blog', 'title' => 'Moj tekst', 'body' => '<p>Tekst</p>'];
+        $form = ['title' => 'Moj tekst', 'body' => '<p>Tekst</p>'];
 
         Livewire::actingAs($author)
             ->test(CreatePost::class)
@@ -161,6 +180,83 @@ class AdminPanelTest extends TestCase
         $this->assertSame(Post::STATUS_REVIEW, $post->status);
         $this->assertSame($author->id, $post->user_id);
         $this->assertNull($post->published_at);
+    }
+
+    public function test_privacy_and_cookie_pages_cannot_be_deleted_but_other_pages_can(): void
+    {
+        $admin = $this->user(User::ROLE_ADMIN);
+        $privacy = Page::create(['title' => 'Politika privatnosti', 'slug' => 'politika-privatnosti', 'body' => '<p>x</p>']);
+        $cookies = Page::create(['title' => 'Politika kolačića', 'slug' => 'politika-kolacica', 'body' => '<p>x</p>']);
+        $statute = Page::create(['title' => 'Statut', 'slug' => 'statut', 'body' => '<p>x</p>']);
+
+        foreach ([$privacy, $cookies] as $page) {
+            Livewire::actingAs($admin)->test(EditPage::class, ['record' => $page->getRouteKey()])
+                ->assertActionHidden(DeleteAction::class);
+            Livewire::actingAs($admin)->test(ListPages::class)
+                ->assertTableActionHidden(DeleteAction::class, $page);
+        }
+
+        Livewire::actingAs($admin)->test(EditPage::class, ['record' => $statute->getRouteKey()])
+            ->callAction(DeleteAction::class);
+
+        $this->assertModelMissing($statute);
+        $this->assertModelExists($privacy);
+        $this->assertModelExists($cookies);
+    }
+
+    public function test_every_role_can_read_the_guide(): void
+    {
+        foreach ([User::ROLE_ADMIN, User::ROLE_EDITOR, User::ROLE_AUTHOR] as $role) {
+            $this->actingAs($this->user($role))->get($this->url('/uputstvo'))
+                ->assertOk()
+                ->assertSee('Za početak: prijava i uloge')
+                ->assertSee('Video u pozadini');
+        }
+    }
+
+    public function test_a_video_can_be_uploaded_instead_of_a_photo(): void
+    {
+        Storage::fake('public');
+
+        Livewire::actingAs($this->user(User::ROLE_EDITOR))
+            ->test(CreatePost::class)
+            ->fillForm([
+                'title' => 'Tekst sa videom', 'body' => '<p>Tekst</p>', 'status' => Post::STATUS_DRAFT,
+                'featured_video' => UploadedFile::fake()->create('klip.mp4', 2048, 'video/mp4'),
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $path = Post::where('title', 'Tekst sa videom')->value('featured_video');
+        $this->assertStringStartsWith('posts/video/', $path);
+        Storage::disk('public')->assertExists($path);
+
+        Livewire::actingAs($this->user(User::ROLE_EDITOR))
+            ->test(CreatePost::class)
+            ->fillForm([
+                'title' => 'Pogrešan fajl', 'body' => '<p>Tekst</p>', 'status' => Post::STATUS_DRAFT,
+                'featured_video' => UploadedFile::fake()->create('dokument.pdf', 100, 'application/pdf'),
+            ])
+            ->call('create')
+            ->assertHasFormErrors(['featured_video']);
+    }
+
+    public function test_admin_sets_the_hero_layout_effect_and_rotating_messages(): void
+    {
+        Livewire::actingAs($this->user(User::ROLE_ADMIN))
+            ->test(ManageSettings::class)
+            ->assertSchemaStateSet(['hero_layout' => 'split', 'hero_effect' => true], 'form')
+            ->fillForm([
+                'site_name' => 'Nova Generacija', 'hero_title' => 'Glavna poruka',
+                'hero_layout' => 'full', 'hero_effect' => false,
+                'hero_messages' => [['text' => 'Druga poruka', 'text_en' => 'Second message']],
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame('full', Setting::get('hero_layout'));
+        $this->assertFalse((bool) Setting::get('hero_effect'));
+        $this->assertSame('Druga poruka', Setting::get('hero_messages')[0]['text']);
     }
 
     public function test_users_without_a_panel_role_cannot_access_admin(): void

@@ -3,7 +3,7 @@
 // Interface text of the Serbian site. Content (texts, programs…) is edited in the admin.
 return [
     'meta' => [
-        'description' => 'Nova Generacija je udruženje mladih iz Niša. Programi, aktivnosti, analize, Forum i prijava za članstvo.',
+        'description' => 'Nova Generacija je udruženje mladih iz Niša. Programi, aktivnosti, blog i prijava za članstvo.',
     ],
 
     'nav' => [
@@ -13,8 +13,6 @@ return [
         'partners' => 'Partneri',
         'contact' => 'Kontakt',
         'programs' => 'Programi',
-        'analysis' => 'Analize',
-        'policy' => 'Javne politike',
         'activities' => 'Aktivnosti',
         'forum' => 'Forum',
         'blog' => 'Blog',
@@ -34,7 +32,6 @@ return [
         'programs' => 'Naši programi',
         'all_programs' => 'Svi programi',
         'all_activities' => 'Sve aktivnosti',
-        'all_analysis' => 'Sve analize i javne politike',
         'all_blog' => 'Svi tekstovi sa bloga',
         'all_media' => 'Svi tekstovi o nama',
         'read' => 'Pročitaj',
@@ -43,12 +40,6 @@ return [
         'download_pdf' => 'Preuzmi PDF',
         'register' => 'Prijavi se za učešće',
         'forum_details' => 'Program i detalji',
-    ],
-
-    'types' => [
-        'analysis' => 'Analiza',
-        'policy' => 'Javna politika',
-        'blog' => 'Blog',
     ],
 
     'kinds' => [
@@ -61,6 +52,8 @@ return [
     ],
 
     'home' => [
+        'motion_pause' => 'Zaustavi animaciju',
+        'motion_play' => 'Pokreni animaciju',
         'prev' => 'Prethodno',
         'next' => 'Sledeće',
         'programs_title' => 'Čime se bavimo',
@@ -131,12 +124,9 @@ return [
     ],
 
     'posts' => [
-        'analysis_title' => 'Analize',
-        'analysis_lead' => 'Istraživanja i podaci o položaju mladih i životu u lokalnoj zajednici.',
-        'policy_title' => 'Javne politike',
-        'policy_lead' => 'Predlozi i preporuke za institucije: šta tačno treba promeniti i kako.',
         'blog_title' => 'Blog',
-        'blog_lead' => 'Duži tekstovi i stavovi članova i saradnika Nove Generacije.',
+        'blog_lead' => 'Analize, javne politike i duži tekstovi članova i saradnika Nove Generacije.',
+        'categories' => 'Kategorije',
         'all' => 'Sve',
         'empty' => 'Prvi tekstovi su u pripremi.',
         'reading_time' => ':min min čitanja',

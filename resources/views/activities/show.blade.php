@@ -22,9 +22,10 @@
             </p>
         </header>
 
-        @if ($activity->featured_image)
+        @if ($activity->featured_image || $activity->featured_video)
             <figure class="mx-auto mt-10 max-w-[64rem] px-5">
-                <img src="{{ $activity->imageUrl($activity->featured_image) }}" alt="{{ $activity->image_alt ?? '' }}" class="aspect-[16/9] w-full rounded-lg object-cover">
+                <x-media :image="$image" :video="$activity->imageUrl($activity->featured_video)" :alt="$activity->image_alt ?? ''" :lazy="false" autoplay controls
+                    class="aspect-[16/9] w-full rounded-lg bg-navy object-cover" />
             </figure>
         @endif
 

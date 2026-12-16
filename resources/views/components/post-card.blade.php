@@ -1,17 +1,15 @@
 @props(['post', 'large' => false, 'showImage' => true])
 
-<article class="group relative flex h-full flex-col">
+<article {{ $attributes->class('group relative flex h-full flex-col') }}>
     @if ($showImage)
-        <div class="{{ $post->featured_image ? '' : 'placeholder-img' }} overflow-hidden rounded-lg {{ $large ? 'aspect-[16/10]' : 'aspect-[3/2]' }}">
-            @if ($post->featured_image)
-                <img src="{{ $post->imageUrl($post->featured_image) }}" alt="{{ $post->image_alt ?? '' }}" loading="lazy"
-                    class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]">
-            @endif
+        <div class="{{ $post->featured_image || $post->featured_video ? '' : 'placeholder-img' }} overflow-hidden rounded-lg {{ $large ? 'aspect-[16/10]' : 'aspect-[3/2]' }}">
+            <x-media :image="$post->imageUrl($post->featured_image)" :video="$post->featured_image ? null : $post->imageUrl($post->featured_video)" :alt="$post->image_alt ?? ''"
+                class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
         </div>
     @endif
     <div class="{{ $showImage ? 'mt-4' : '' }} flex flex-1 flex-col">
         <p class="meta flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span class="font-semibold text-navy">{{ $post->category?->tr('name') ?? $post->program?->tr('title') ?? $post->typeLabel() }}</span>
+            <span class="font-semibold text-navy">{{ $post->category?->tr('name') ?? $post->program?->tr('title') ?? __('site.nav.blog') }}</span>
             <time datetime="{{ $post->published_at?->toDateString() }}">{{ format_date($post->published_at) }}</time>
         </p>
         <h3 class="{{ $large ? 'title-2' : 'title-3' }} mt-2 text-navy">

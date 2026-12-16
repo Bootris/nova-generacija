@@ -6,11 +6,16 @@ Guidance for Claude Code working in this repo.
 
 The website of **Nova Generacija**, a youth association from Niš — a client site
 built on the reusable **site-core** (Laravel backend + Filament admin, same base
-as the `FK--elezni-ar` repo). Structure follows pupin.org: About, Programmes,
-Analysis, Policy, Activities, Forum (conferences), Blog, In the media,
-Campaigns. Primary CTA on every page: **"Pridruži se" / "Join us"**.
+as the `FK--elezni-ar` repo). Menu: Home, About, Programmes, Activities, Blog, In the
+media (+ Campaigns, Contact in the footer). Analyses and policy papers are blog
+**categories** (`config('site.publication_categories')`), not sections. The Forum
+(conference editions) is built but switched off: `config('site.features.forum')` /
+`FEATURE_FORUM` gates its routes, menu item, home block, sitemap and admin module.
+Primary CTA on every page: **"Pridruži se" / "Join us"**.
 
-Spec: `docs/SPEC.md` (with the decisions taken after it). Real content from the
+Spec: `docs/SPEC.md` (with the decisions taken after it). Admin user guide (Serbian,
+for the association's staff): `docs/UPUTSTVO.md`, rendered in the admin as the **Uputstvo**
+page (`App\Filament\Pages\Guide`) — update it when admin fields change. Real content from the
 old WordPress site: `docs/CONTENT.md` — use it, don't invent copy.
 
 **Stack:** Laravel 12 · Filament v4 (admin) · **SQLite** · Blade + Tailwind v4 · PHP 8.2+.
@@ -42,8 +47,8 @@ old WordPress site: `docs/CONTENT.md` — use it, don't invent copy.
 
 ## Data model (`app/Models/`)
 
-`Post` (one model, `type` = analysis / policy / blog; status draft / review / published;
-optional program, category, PDF `attachment`, `video_url`), `Category`, `Program`,
+`Post` (blog text; status draft / review / published; optional program, category,
+PDF `attachment`, `video_url`; `publications()` scope = the analysis/policy categories), `Category`, `Program`,
 `Activity`, `Conference` (Forum editions: agenda/speakers/gallery JSON), `TeamMember`,
 `Partner`, `MediaMention`, `Campaign` + `CampaignSignature` (unique per email),
 `MembershipApplication` (join inbox), `NewsletterSubscriber` (token unsubscribe),
@@ -76,7 +81,12 @@ SQLite DB, `storage/`) are never sent; the DB is backed up before migrations.
 - Layout: `resources/views/components/site-layout.blade.php` (brand CSS vars from
   Settings, SEO/hreflang/JSON-LD, header with SR/EN switch, mobile menu, footer with
   newsletter, cookie notice). Props: `title`, `description`, `image`, `type`, `robots`.
-- Components: `page-header`, `section-head`, `program-card`, `post-card`,
+- Home hero (Settings → Početna): photo or looping background `hero_video`, `hero_layout`
+  split/full, `hero_effect` (navy duotone + grid + scan, `.media-fx`), `hero_messages`
+  rotating with the main message; one pause button stops all motion.
+- `x-media`: a post/activity/campaign shows its uploaded video (`featured_video` / `video`)
+  in place of the photo; the photo stays as poster and share image.
+- Components: `media`, `page-header`, `section-head`, `program-card`, `post-card`,
   `publication-row`, `activity-card`, `ng-icon` (not `icon` — that name belongs to
   blade-icons), `field`, `consent`, `honeypot`, `flash`, `empty`, `prose-text`.
 - Design tokens: `@theme inline` in `resources/css/app.css` (navy / coral / mist / ink…),
@@ -84,7 +94,8 @@ SQLite DB, `storage/`) are never sent; the DB is backed up before migrations.
   (never `.h-1` etc. — those collide with Tailwind height utilities). Signature
   motif: the logo's rising diagonal (`.rise`, `.rise-edge`, `.band-rise`).
 - JS (`resources/js/app.js`): mobile menu, header shadow, cookie notice, copy link,
-  scroller buttons, parental-consent toggle on the join form, flash. No framework.
+  scroller buttons, parental-consent toggle on the join form, flash, muted autoplay videos
+  (on screen only, never with reduced motion), hero message rotation + pause. No framework.
 
 ## Conventions
 

@@ -21,7 +21,7 @@ class PageForm
                             ->label('Adresa (slug)')
                             ->alphaDash()
                             ->unique(ignoreRecord: true)
-                            ->disabled(fn ($record) => $record && in_array($record->slug, config('site.pages'), true))
+                            ->disabled(fn ($record) => $record?->isFixed())
                             ->helperText('Prazno = iz naslova. Politika privatnosti i kolačića imaju stalnu adresu.'),
                         Bilingual::tabs(fn (string $s, bool $primary) => [
                             TextInput::make("title{$s}")

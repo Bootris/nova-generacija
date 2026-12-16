@@ -59,17 +59,21 @@ foreach (array_keys(config('site.locales')) as $locale) {
         Route::get($segment('programs'), [ProgramController::class, 'index'])->name('programs.index');
         Route::get($segment('programs') . '/{slug}', [ProgramController::class, 'show'])->name('programs.show');
 
-        // Analysis, policy and blog share one controller; `type` comes from the route.
-        foreach (['analysis', 'policy', 'blog'] as $type) {
-            Route::get($segment($type), [PostController::class, 'index'])->defaults('type', $type)->name("{$type}.index");
-            Route::get($segment($type) . '/{slug}', [PostController::class, 'show'])->defaults('type', $type)->name("{$type}.show");
+        Route::get($segment('blog'), [PostController::class, 'index'])->name('blog.index');
+        Route::get($segment('blog') . '/{slug}', [PostController::class, 'show'])->name('blog.show');
+
+        // Analyses and policy papers used to be separate sections; they are blog categories now.
+        foreach (['analysis' => 'analize', 'policy' => 'javne-politike'] as $old => $category) {
+            Route::get($segment($old) . '/{slug?}', [PostController::class, 'legacy'])->defaults('category', $category);
         }
 
         Route::get($segment('activities'), [ActivityController::class, 'index'])->name('activities.index');
         Route::get($segment('activities') . '/{slug}', [ActivityController::class, 'show'])->name('activities.show');
 
-        Route::get($segment('forum'), [ForumController::class, 'index'])->name('forum.index');
-        Route::get($segment('forum') . '/{slug}', [ForumController::class, 'show'])->name('forum.show');
+        if (config('site.features.forum')) {
+            Route::get($segment('forum'), [ForumController::class, 'index'])->name('forum.index');
+            Route::get($segment('forum') . '/{slug}', [ForumController::class, 'show'])->name('forum.show');
+        }
 
         Route::get($segment('media'), [MediaController::class, 'index'])->name('media');
 

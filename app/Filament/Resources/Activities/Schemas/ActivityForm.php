@@ -75,12 +75,13 @@ class ActivityForm
                             ->visible(fn (?Activity $record) => $canPublish() || filled($record?->editor_note)),
                     ]),
 
-                Section::make('Fotografije')
+                Section::make('Fotografije i video')
                     ->columnSpanFull()
                     ->columns(2)
                     ->components([
                         Images::upload('featured_image', 'activities', 'Glavna fotografija'),
-                        Images::alt(),
+                        Images::video('featured_video', 'activities/video'),
+                        Images::alt()->columnSpanFull(),
                         Images::gallery('gallery', 'activities/gallery')->columnSpanFull(),
                     ]),
             ]);

@@ -7,18 +7,14 @@ use App\Http\Resources\PostListResource;
 use App\Http\Resources\PostResource;
 use App\Models\Post;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class PostController extends Controller
 {
-    /** GET /api/v1/posts?type=analysis|policy|blog&category=&per_page=&page=&lang= */
+    /** GET /api/v1/posts?category=&per_page=&page=&lang= (analyses: category=analize, policy: category=javne-politike) */
     public function index(Request $request)
     {
-        $request->validate(['type' => ['nullable', Rule::in(array_keys(Post::TYPES))]]);
-
         $posts = Post::published()
             ->with('category')
-            ->when($request->query('type'), fn ($query, $type) => $query->ofType($type))
             ->when($request->query('category'), function ($query, $slug) {
                 $query->whereHas('category', fn ($q) => $q->where('slug', $slug));
             })

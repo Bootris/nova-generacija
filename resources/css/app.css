@@ -240,8 +240,9 @@
         position: absolute;
         inset: 0;
         pointer-events: none;
-        background: linear-gradient(to top right, transparent calc(50% - 2px), var(--color-coral) calc(50% - 2px), var(--color-coral) calc(50% + 2px), transparent calc(50% + 2px));
-        clip-path: polygon(0 100%, 22% 0, 24% 0, 2% 100%);
+        background: var(--color-coral);
+        /* a 4px band running exactly along the photo's cut (22% at the top, 0 at the bottom) */
+        clip-path: polygon(0 100%, 22% 0, calc(22% + 4px) 0, 4px 100%);
     }
 
     @media (max-width: 1023px) {
@@ -273,6 +274,135 @@
         from {
             opacity: 0;
             transform: translateY(12px);
+        }
+    }
+
+    /* ---------------------------------------------------------------- */
+    /* Home hero: rotating messages, futuristic media, full-width scrim  */
+    /* ---------------------------------------------------------------- */
+
+    /* All messages share one grid cell, so the heading keeps the height of
+       the longest one and nothing below it jumps. Each wipes in from the
+       left, the direction of the logo's arrow. */
+    .hero-rotator {
+        display: grid;
+    }
+
+    .hero-rotator-item {
+        grid-area: 1 / 1;
+        align-self: end; /* shorter messages sit right above the subtitle */
+        opacity: 0;
+        clip-path: inset(0 100% 0 0);
+        transition: opacity 0.45s ease, clip-path 0.9s cubic-bezier(0.7, 0, 0.2, 1);
+    }
+
+    .hero-rotator-item[data-active] {
+        opacity: 1;
+        clip-path: inset(0 0 0 0);
+    }
+
+    /* Navy duotone, a faint light grid and a slow coral scan over a photo
+       or video that drifts in very slowly. */
+    .media-fx {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        background: var(--color-navy-deep);
+    }
+
+    .media-fx > img,
+    .media-fx > video {
+        filter: grayscale(1) contrast(1.12) brightness(1.05);
+        transform-origin: 60% 40%;
+        animation: fx-drift 26s ease-in-out infinite alternate;
+    }
+
+    .fx-tone,
+    .fx-grid,
+    .fx-scan {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+    }
+
+    .fx-tone {
+        background: linear-gradient(135deg, var(--color-navy) 0%, var(--color-signal) 100%);
+        mix-blend-mode: color;
+        opacity: 0.9;
+    }
+
+    .fx-grid {
+        background-image:
+            linear-gradient(rgb(255 255 255 / 0.1) 1px, transparent 1px),
+            linear-gradient(90deg, rgb(255 255 255 / 0.1) 1px, transparent 1px);
+        background-size: 44px 44px;
+        mask-image: radial-gradient(ellipse at 70% 60%, #000 10%, transparent 75%);
+    }
+
+    .fx-scan {
+        inset: 0 0 auto;
+        height: 40%;
+        background: linear-gradient(to bottom, transparent, color-mix(in oklab, var(--color-coral) 40%, transparent) 50%, transparent);
+        mix-blend-mode: screen;
+        animation: fx-scan 7s linear infinite;
+    }
+
+    @keyframes fx-drift {
+        from {
+            transform: scale(1.02);
+        }
+
+        to {
+            transform: scale(1.12) translate(-1.5%, -1%);
+        }
+    }
+
+    @keyframes fx-scan {
+        from {
+            transform: translateY(-100%);
+        }
+
+        to {
+            transform: translateY(260%);
+        }
+    }
+
+    [data-hero].is-paused .media-fx > *,
+    [data-hero].is-paused .fx-scan {
+        animation-play-state: paused;
+    }
+
+    /* Full-width layout: white text stays readable over any footage. */
+    .hero-scrim {
+        background: linear-gradient(90deg,
+                color-mix(in oklab, var(--color-navy-deep) 90%, transparent) 0%,
+                color-mix(in oklab, var(--color-navy-deep) 62%, transparent) 55%,
+                color-mix(in oklab, var(--color-navy-deep) 20%, transparent) 100%);
+    }
+
+    @media (max-width: 1023px) {
+        .hero-scrim {
+            background: color-mix(in oklab, var(--color-navy-deep) 72%, transparent);
+        }
+    }
+
+    .hero-pause .icon-play,
+    [data-hero].is-paused .hero-pause .icon-pause {
+        display: none;
+    }
+
+    [data-hero].is-paused .hero-pause .icon-play {
+        display: block;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .media-fx > img,
+        .media-fx > video {
+            animation: none;
+        }
+
+        .fx-scan {
+            display: none;
         }
     }
 

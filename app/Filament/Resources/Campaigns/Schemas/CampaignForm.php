@@ -57,6 +57,7 @@ class CampaignForm
                             ->visible(fn (Get $get) => $get('collect_signatures')),
                         TextInput::make('sort_order')->label('Redosled')->numeric()->default(0),
                         Images::upload('image', 'campaigns', 'Fotografija'),
+                        Images::video('video', 'campaigns/video'),
                         Images::alt(),
                     ]),
             ]);

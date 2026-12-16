@@ -3,30 +3,47 @@
     use Illuminate\Support\Facades\Storage;
 
     $heroImage = !empty($site['hero_image']) ? Storage::disk('public')->url($site['hero_image']) : asset('images/hero.jpg');
+    $heroVideo = !empty($site['hero_video']) ? Storage::disk('public')->url($site['hero_video']) : null;
+    $heroFull = ($site['hero_layout'] ?? 'split') === 'full';
+    $heroEffect = (bool) ($site['hero_effect'] ?? true);
+    $english = app()->getLocale() === 'en';
+    $heroMessages = collect([Setting::tr($site, 'hero_title')])
+        ->merge(collect($site['hero_messages'] ?? [])->map(fn ($m) => $english && filled($m['text_en'] ?? null) ? $m['text_en'] : ($m['text'] ?? null)))
+        ->filter(fn ($m) => filled($m))
+        ->values();
+    $heroMoving = $heroVideo || $heroEffect || $heroMessages->count() > 1;
+    $heroMedia = ['heroImage' => $heroImage, 'heroVideo' => $heroVideo, 'effect' => $heroEffect];
     $stats = collect($site['stats'] ?? [])->filter(fn ($s) => filled($s['value'] ?? null));
     $statCols = [1 => 'lg:grid-cols-1', 2 => 'lg:grid-cols-2', 3 => 'lg:grid-cols-3', 4 => 'lg:grid-cols-4'][min(4, max(1, $stats->count()))];
 @endphp
 
 <x-site-layout>
-    {{-- ===== 1. Hero: the mission in one sentence, cut by the logo's rising diagonal ===== --}}
-    <section class="relative overflow-hidden bg-white">
-        <div class="mx-auto grid max-w-[84rem] lg:min-h-[36rem] lg:grid-cols-[1.05fr_1fr]">
-            <div class="hero-in relative z-10 flex flex-col justify-center px-5 py-12 lg:px-8 lg:py-20">
-                <h1 class="title-display text-navy">{{ Setting::tr($site, 'hero_title') }}</h1>
-                @if ($subtitle = Setting::tr($site, 'hero_subtitle'))
-                    <p class="lead mt-6">{{ $subtitle }}</p>
-                @endif
-                <div class="mt-9 flex flex-wrap gap-3">
-                    <a href="{{ lroute('join') }}" class="btn btn-join">{{ __('site.cta.join') }}</a>
-                    <a href="{{ lroute('programs.index') }}" class="btn btn-line">{{ __('site.cta.programs') }}</a>
+    {{-- ===== 1. Hero: the mission in one sentence, in front of a photo or a looping video ===== --}}
+    @if ($heroFull)
+        <section class="relative isolate overflow-hidden bg-navy-deep text-white" data-hero>
+            @include('partials.hero-media', $heroMedia + ['class' => 'absolute inset-0 -z-10'])
+            <div class="hero-scrim absolute inset-0 -z-10" aria-hidden="true"></div>
+            <div class="mx-auto flex min-h-[34rem] max-w-[84rem] items-center px-5 py-16 lg:min-h-[40rem] lg:px-8 lg:py-24">
+                <div class="hero-in max-w-3xl">
+                    @include('partials.hero-text', ['messages' => $heroMessages, 'dark' => true])
                 </div>
             </div>
-            <div class="hero-in-late relative h-72 sm:h-96 lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[48%]">
-                <img src="{{ $heroImage }}" alt="{{ $site['hero_image_alt'] ?? '' }}" class="rise h-full w-full object-cover" fetchpriority="high">
-                <span class="rise-edge" aria-hidden="true"></span>
+            @include('partials.hero-pause')
+        </section>
+    @else
+        <section class="relative overflow-hidden bg-white" data-hero>
+            <div class="mx-auto grid max-w-[84rem] lg:min-h-[36rem] lg:grid-cols-[1.05fr_1fr]">
+                <div class="hero-in relative z-10 flex flex-col justify-center px-5 py-12 lg:px-8 lg:py-20">
+                    @include('partials.hero-text', ['messages' => $heroMessages, 'dark' => false])
+                </div>
+                <div class="hero-in-late relative h-72 sm:h-96 lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[48%]">
+                    @include('partials.hero-media', $heroMedia + ['class' => 'rise h-full w-full'])
+                    <span class="rise-edge" aria-hidden="true"></span>
+                </div>
             </div>
-        </div>
-    </section>
+            @include('partials.hero-pause')
+        </section>
+    @endif
 
     {{-- ===== 2. Numbers (only real ones, entered in the admin) ===== --}}
     @if ($stats->isNotEmpty())
@@ -56,12 +73,11 @@
         </section>
     @endif
 
-    {{-- ===== 4. Analysis and policy ===== --}}
+    {{-- ===== 4. Analysis and policy (blog categories) ===== --}}
     @if ($publications->isNotEmpty())
         <section class="bg-mist">
             <div class="mx-auto max-w-[84rem] px-5 py-16 lg:px-8 lg:py-20">
-                <x-section-head :title="__('site.home.publications_title')" :lead="__('site.home.publications_lead')"
-                    :href="lroute('analysis.index')" :link-label="__('site.cta.all_analysis')" />
+                <x-section-head :title="__('site.home.publications_title')" :lead="__('site.home.publications_lead')" />
                 <div class="mt-6 border-t border-line">
                     @foreach ($publications as $post)
                         <x-publication-row :post="$post" />

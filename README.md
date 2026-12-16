@@ -39,6 +39,9 @@ php artisan test            # feature testovi (SQLite u memoriji)
 
 > ⚠ **Odmah promeni lozinku** (Sistem → Korisnici).
 
+**Uputstvo za korišćenje** je u samom adminu (stavka **Uputstvo** u meniju), a isti tekst je u
+[`docs/UPUTSTVO.md`](docs/UPUTSTVO.md). Kad se admin promeni, dopuni i uputstvo.
+
 ### Uloge
 
 | Uloga | Šta može |
@@ -61,14 +64,14 @@ napomenom da prevod još ne postoji. Na kartici English tada stoji oznaka
 
 | Grupa | Resurs | Šta radi |
 |---|---|---|
-| Sadržaj | **Tekstovi** | analize, javne politike i blog; urednik teksta, naslovna slika sa alt tekstom, PDF prilog, YouTube/Vimeo, oblast (program), kategorija, nacrt / čeka odobrenje / objavljeno, zakazivanje, SEO, pregled pre objave |
+| Sadržaj | **Tekstovi** | blog; „Analize“ i „Javne politike“ su kategorije i prikazuju se i u posebnom odeljku na početnoj; urednik teksta, naslovna slika sa alt tekstom, PDF prilog, YouTube/Vimeo, oblast (program), kategorija, nacrt / čeka odobrenje / objavljeno, zakazivanje, SEO, pregled pre objave |
 | | **Aktivnosti** | izveštaji sa radionica, predavanja, akcija i posmatranja izbora; datum, mesto, galerija |
 | | **Programi** | osam oblasti rada (ikonica, opis, ciljna grupa, fotografija, redosled) |
-| | **Forum (konferencije)** | nova edicija se dodaje posle svake konferencije: datum, mesto, program po satnici, govornici, link za prijavu, video, galerija |
+| | **Forum (konferencije)** | trenutno isključen i sakriven (vidi ispod „Forum“) |
 | | **Kampanje** | peticije i akcije; prikupljanje potpisa se uključuje i isključuje, a cilj u broju potpisa je opcion |
-| | **Stranice** | politika privatnosti, politika kolačića i druge statične strane |
 | | **Kategorije**, **Galerija** | kategorije bloga; fotografije Niša za traku na početnoj |
 | O nama | **Tim**, **Partneri**, **U medijima** | upravni odbor / tim / volonteri; partneri i donatori sa logom; linkovi na tekstove o udruženju |
+| | **Stranice** | politika privatnosti i politika kolačića (ne mogu se obrisati jer na njih vode sve forme) i druge statične strane na `/sr/stranica/{adresa}` |
 | Prijave | **Pridruži se** | prijave sa forme: status (nova / kontaktiran / uključen / arhivirana), interna beleška, izvoz u CSV |
 | | **Potpisi peticija**, **Newsletter**, **Poruke sa sajta** | pregled i izvoz u CSV (Excel otvara UTF-8 ispravno) |
 | Sistem | **Korisnici**, **Podešavanja sajta** | logo i boje, hero i brojke na početnoj, tekstovi „O nama“ i „Pridruži se“, kontakt i mreže, analitika, SEO |
@@ -77,12 +80,11 @@ napomenom da prevod još ne postoji. Na kartici English tada stoji oznaka
 
 | SR | EN | Strana |
 |---|---|---|
-| `/sr` | `/en` | Početna: hero, brojke, programi, analize i javne politike, aktivnosti, sledeći Forum, blog, fotografije Niša, mediji, poziv da se pridružiš, partneri |
+| `/sr` | `/en` | Početna: hero, brojke, programi, analize i javne politike, aktivnosti, blog, fotografije Niša, mediji, poziv da se pridružiš, partneri |
 | `/sr/o-nama` (+ `/tim`, `/partneri`) | `/en/about` (+ `/team`, `/partners`) | Misija, istorijat, vrednosti, nestranačnost, tim, partneri |
 | `/sr/programi/{slug}` | `/en/programmes/{slug}` | Program sa povezanim aktivnostima i tekstovima |
-| `/sr/analize`, `/sr/javne-politike`, `/sr/blog` | `/en/analysis`, `/en/policy`, `/en/blog` | Tekstovi sa filterom po oblasti ili kategoriji |
+| `/sr/blog` | `/en/blog` | Svi tekstovi, sa filterom po kategoriji (`?kategorija=analize`, `javne-politike`…); stare adrese `/sr/analize`, `/sr/javne-politike`, `/en/analysis`, `/en/policy` trajno vode ovde |
 | `/sr/aktivnosti` | `/en/activities` | Izveštaji sa filterom po programu |
-| `/sr/forum` | `/en/forum` | Sledeća i prethodne edicije Foruma |
 | `/sr/u-medijima` | `/en/in-the-media` | Tekstovi o udruženju |
 | `/sr/kampanje/{slug}` | `/en/campaigns/{slug}` | Kampanja sa formom za potpis (`#potpis`) |
 | `/sr/pridruzi-se` | `/en/join` | Načini uključivanja i forma za prijavu (`#prijava`) |
@@ -101,6 +103,16 @@ mejl ide timu i potvrda pošiljaocu, na jeziku na kom je forma poslata
 
 Stare WordPress adrese se trajno (301) preusmeravaju na nove; spisak je u
 `config/site.php` → `redirects`.
+
+## Forum
+
+Forum (izdanja konferencije: datum, mesto, satnica, govornici, prijava, video,
+galerija) je napravljen, ali je isključen odlukom posle pregleda sajta
+(docs/SPEC.md, odluka 8). Dok je isključen, nema ga u meniju, na početnoj, u
+sitemap-u ni u adminu, a `/sr/forum` vraća 404. Podaci ostaju u bazi.
+
+Uključuje se sa `FEATURE_FORUM=true` u `.env` (pa `php artisan config:clear`,
+na produkciji ide uz deploy).
 
 ## Prenos potpisa sa starog sajta
 
@@ -148,7 +160,7 @@ npm install && npm run build
 php artisan serve
 ```
 
-Sa `SEED_DEMO=true` seed dodaje i primere (tekstovi, aktivnosti, Forum, tim,
+Sa `SEED_DEMO=true` seed dodaje i primere (tekstovi, aktivnosti, izdanje Foruma, tim,
 partneri, mediji), svi sa naslovom koji počinje sa „Primer:“, da ih je lako
 naći i obrisati. Pravi sadržaj sa starog sajta (tekst o udruženju, peticija,
 programi, fotografije Niša) seed unosi uvek.
@@ -183,7 +195,8 @@ deploy se preskače uz upozorenje, a testovi rade:
 | Variable | `DEPLOY_URL` | npr. `https://novageneracija.rs` |
 
 **Server:** PHP 8.2+ (pdo_sqlite, intl, mbstring), php-fpm, Composer, Node 22,
-nginx sa document root-om `$DEPLOY_PATH/public`. Pre prvog deploya napravi
+nginx sa document root-om `$DEPLOY_PATH/public` i `client_max_body_size 50M;` (video do 40 MB;
+PHP limit podiže `public/.user.ini`, a Livewire `UPLOAD_MAX_KB`). Pre prvog deploya napravi
 `$DEPLOY_PATH/.env` iz `.env.example`:
 
 - `APP_ENV=production`, `APP_DEBUG=false`, tačan `APP_URL`, `php artisan key:generate`

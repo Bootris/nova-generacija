@@ -29,6 +29,12 @@ class ConferenceResource extends Resource
 
     protected static ?string $navigationLabel = 'Forum (konferencije)';
 
+    /** Hidden while the Forum is switched off (FEATURE_FORUM); the data stays. */
+    public static function canViewAny(): bool
+    {
+        return config('site.features.forum') && (auth()->user()?->canPublish() ?? false);
+    }
+
     protected static ?string $modelLabel = 'izdanje foruma';
 
     protected static ?string $pluralModelLabel = 'izdanja foruma';

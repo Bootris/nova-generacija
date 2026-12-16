@@ -8,10 +8,9 @@
             <div class="grid gap-10 md:grid-cols-2">
                 @foreach ($campaigns as $campaign)
                     <article class="group relative flex flex-col">
-                        <div class="{{ $campaign->image ? '' : 'placeholder-img' }} aspect-[16/9] overflow-hidden rounded-lg">
-                            @if ($campaign->image)
-                                <img src="{{ $campaign->imageUrl($campaign->image) }}" alt="{{ $campaign->image_alt ?? '' }}" loading="lazy" class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]">
-                            @endif
+                        <div class="{{ $campaign->image || $campaign->video ? '' : 'placeholder-img' }} aspect-[16/9] overflow-hidden rounded-lg">
+                            <x-media :image="$campaign->imageUrl($campaign->image)" :video="$campaign->image ? null : $campaign->imageUrl($campaign->video)" :alt="$campaign->image_alt ?? ''"
+                                class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
                         </div>
                         <p class="mt-5 flex flex-wrap items-center gap-2">
                             <span @class(['tag', 'tag-coral' => $campaign->is_active])>{{ $campaign->is_active ? __('site.campaigns.active') : __('site.campaigns.closed') }}</span>

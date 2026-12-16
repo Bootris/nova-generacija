@@ -11,8 +11,9 @@
 
     <div class="mx-auto grid max-w-[84rem] gap-14 px-5 py-12 lg:grid-cols-[1fr_26rem] lg:gap-20 lg:px-8 lg:py-16">
         <div>
-            @if ($image)
-                <img src="{{ $image }}" alt="{{ $campaign->image_alt ?? '' }}" class="mb-10 aspect-[16/9] w-full rounded-lg object-cover">
+            @if ($image || $campaign->video)
+                <x-media :image="$image" :video="$campaign->imageUrl($campaign->video)" :alt="$campaign->image_alt ?? ''" :lazy="false" autoplay controls
+                    class="mb-10 aspect-[16/9] w-full rounded-lg bg-navy object-cover" />
             @endif
             <div class="prose-ng">{!! $campaign->tr('body') !!}</div>
             @include('partials.share', ['url' => $campaign->url(), 'title' => $title])

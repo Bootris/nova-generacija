@@ -13,7 +13,6 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 
 class PostForm
@@ -51,14 +50,6 @@ class PostForm
                 Section::make('Objavljivanje')
                     ->columnSpan(1)
                     ->components([
-                        Select::make('type')
-                            ->label('Vrsta teksta')
-                            ->options(Post::TYPES)
-                            ->default(fn () => request()->query('type', Post::TYPE_BLOG))
-                            ->required()
-                            ->native(false)
-                            ->live()
-                            ->helperText('Određuje u kojoj sekciji sajta se tekst pojavljuje.'),
                         Select::make('status')
                             ->label('Status')
                             ->options(fn () => $canPublish()
@@ -85,10 +76,10 @@ class PostForm
                             ->visible($canPublish)
                             ->helperText('Prazno = trenutak objave. Datum u budućnosti = zakazano.'),
                         Select::make('category_id')
-                            ->label('Kategorija bloga')
+                            ->label('Kategorija')
                             ->relationship('category', 'name')
                             ->native(false)
-                            ->visible(fn (Get $get) => $get('type') === Post::TYPE_BLOG),
+                            ->helperText('Tekstovi iz kategorija „Analize“ i „Javne politike“ prikazuju se i na početnoj, u istoimenom odeljku.'),
                         Select::make('program_id')
                             ->label('Oblast rada (program)')
                             ->relationship('program', 'title')
@@ -103,10 +94,11 @@ class PostForm
                             ->visible($canPublish),
                     ]),
 
-                Section::make('Fotografija i prilog')
+                Section::make('Fotografija, video i prilog')
                     ->columnSpan(1)
                     ->components([
                         Images::upload('featured_image', 'posts', 'Naslovna fotografija'),
+                        Images::video('featured_video', 'posts/video'),
                         Images::alt(),
                         FileUpload::make('attachment')
                             ->label('PDF prilog (ceo dokument)')
@@ -117,7 +109,8 @@ class PostForm
                             ->downloadable()
                             ->helperText('Za analize i predloge politika: ceo dokument za preuzimanje.'),
                         TextInput::make('video_url')
-                            ->label('Video (YouTube / Vimeo link)')
+                            ->label('YouTube / Vimeo snimak u tekstu')
+                            ->helperText('Prikazuje se na početku teksta, sa zvukom i kontrolama.')
                             ->url(),
                     ]),
 

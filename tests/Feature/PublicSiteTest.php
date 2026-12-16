@@ -7,6 +7,7 @@ use App\Mail\ContactFormSubmitted;
 use App\Mail\MembershipApplicationConfirmation;
 use App\Mail\MembershipApplicationSubmitted;
 use App\Models\Campaign;
+use App\Models\Category;
 use App\Models\MembershipApplication;
 use App\Models\NewsletterSubscriber;
 use App\Models\Post;
@@ -37,10 +38,49 @@ class PublicSiteTest extends TestCase
     private function publishedPost(array $attributes = []): Post
     {
         return Post::create($attributes + [
-            'type' => 'analysis', 'title' => 'Položaj mladih', 'slug' => 'polozaj-mladih',
+            'category_id' => Category::where('slug', 'analize')->value('id'),
+            'title' => 'Položaj mladih', 'slug' => 'polozaj-mladih',
             'excerpt' => 'Uvod', 'body' => '<p>Telo teksta</p>',
             'status' => Post::STATUS_PUBLISHED, 'published_at' => now()->subDay(),
         ]);
+    }
+
+    public function test_menu_links_back_to_the_home_page_in_both_languages(): void
+    {
+        $this->get('/sr/blog')->assertOk()->assertSee('href="' . url('/sr') . '"', false)->assertSee('Početna');
+        $this->get('/en/blog')->assertOk()->assertSee('href="' . url('/en') . '"', false)->assertSee('>Home<', false);
+    }
+
+    public function test_home_hero_shows_the_background_video_layout_and_rotating_messages(): void
+    {
+        $this->get('/sr')->assertOk()->assertDontSee('<video', false)->assertDontSee('data-rotator', false);
+
+        Setting::set('hero_video', 'branding/hero.mp4');
+        Setting::set('hero_layout', 'full');
+        Setting::set('hero_effect', true);
+        Setting::set('hero_messages', [['text' => 'Druga poruka', 'text_en' => 'Second message']]);
+
+        $this->get('/sr')->assertOk()
+            ->assertSee('branding/hero.mp4', false)
+            ->assertSee('hero-scrim', false)
+            ->assertSee('media-fx', false)
+            ->assertSee('data-hero-pause', false)
+            ->assertSee('Druga poruka');
+        $this->get('/en')->assertOk()->assertSee('Second message')->assertDontSee('Druga poruka');
+
+        Setting::set('hero_layout', 'split');
+        Setting::set('hero_effect', false);
+        $this->get('/sr')->assertOk()->assertDontSee('hero-scrim', false)->assertDontSee('media-fx', false);
+    }
+
+    public function test_a_video_can_stand_in_for_the_main_photo(): void
+    {
+        $this->publishedPost(['featured_video' => 'posts/video/klip.mp4']);
+
+        $this->get('/sr/blog')->assertOk()->assertSee('posts/video/klip.mp4#t=0.1', false);
+        $this->get('/sr/blog/polozaj-mladih')->assertOk()
+            ->assertSee('posts/video/klip.mp4', false)
+            ->assertSee('data-autoplay', false);
     }
 
     public function test_root_redirects_to_the_serbian_home_page(): void
@@ -54,12 +94,10 @@ class PublicSiteTest extends TestCase
 
         foreach ([
             '/sr', '/sr/o-nama', '/sr/o-nama/tim', '/sr/o-nama/partneri', '/sr/programi', '/sr/programi/mladi',
-            '/sr/analize', '/sr/analize/polozaj-mladih', '/sr/javne-politike', '/sr/blog', '/sr/aktivnosti',
-            '/sr/forum', '/sr/u-medijima', '/sr/kampanje', '/sr/kampanje/' . self::PETITION, '/sr/pridruzi-se',
+            '/sr/blog', '/sr/blog/polozaj-mladih', '/sr/blog?kategorija=analize', '/sr/aktivnosti', '/sr/u-medijima', '/sr/kampanje', '/sr/kampanje/' . self::PETITION, '/sr/pridruzi-se',
             '/sr/kontakt', '/sr/politika-privatnosti', '/sr/politika-kolacica',
             '/en', '/en/about', '/en/about/team', '/en/about/partners', '/en/programmes', '/en/programmes/mladi',
-            '/en/analysis', '/en/analysis/polozaj-mladih', '/en/policy', '/en/blog', '/en/activities',
-            '/en/forum', '/en/in-the-media', '/en/campaigns', '/en/campaigns/' . self::PETITION, '/en/join',
+            '/en/blog', '/en/blog/polozaj-mladih', '/en/activities', '/en/in-the-media', '/en/campaigns', '/en/campaigns/' . self::PETITION, '/en/join',
             '/en/contact', '/en/privacy-policy', '/en/cookie-policy',
         ] as $url) {
             $this->get($url)->assertOk();
@@ -79,20 +117,49 @@ class PublicSiteTest extends TestCase
     {
         $this->publishedPost();
 
-        $this->get('/en/analysis/polozaj-mladih')
+        $this->get('/en/blog/polozaj-mladih')
             ->assertOk()
             ->assertSee('Telo teksta')
             ->assertSee(__('site.posts.in_english_missing', [], 'en'));
     }
 
-    public function test_drafts_and_wrong_sections_are_not_public(): void
+    public function test_drafts_and_scheduled_texts_are_not_public(): void
     {
         $this->publishedPost(['status' => Post::STATUS_REVIEW]);
-        $this->get('/sr/analize/polozaj-mladih')->assertNotFound();
+        $this->get('/sr/blog/polozaj-mladih')->assertNotFound();
 
-        $this->publishedPost(['slug' => 'blog-tekst', 'type' => 'blog']);
-        $this->get('/sr/analize/blog-tekst')->assertNotFound();
-        $this->get('/sr/blog/blog-tekst')->assertOk();
+        $this->publishedPost(['slug' => 'zakazano', 'published_at' => now()->addDay()]);
+        $this->get('/sr/blog/zakazano')->assertNotFound();
+    }
+
+    public function test_analyses_and_policy_papers_live_in_the_blog(): void
+    {
+        $this->publishedPost();
+        $this->publishedPost(['slug' => 'volontiranje', 'title' => 'Zašto volontiram', 'category_id' => Category::where('slug', 'mladi-i-zajednica')->value('id')]);
+
+        $this->get('/sr/blog?kategorija=analize')->assertSee('Položaj mladih')->assertDontSee('Zašto volontiram');
+
+        // Home: analyses in their own block, the rest under "Sa bloga"; no separate menu items.
+        $this->get('/sr')
+            ->assertSeeInOrder(['Analize i javne politike', 'Položaj mladih', 'Sa bloga', 'Zašto volontiram'])
+            ->assertDontSee('href="' . url('/sr/analize') . '"', false)
+            ->assertDontSee('href="' . url('/sr/javne-politike') . '"', false);
+    }
+
+    public function test_old_analysis_and_policy_urls_redirect_to_the_blog(): void
+    {
+        $this->get('/sr/analize')->assertStatus(301)->assertRedirect(url('/sr/blog?kategorija=analize'));
+        $this->get('/sr/javne-politike')->assertStatus(301)->assertRedirect(url('/sr/blog?kategorija=javne-politike'));
+        $this->get('/sr/analize/polozaj-mladih')->assertStatus(301)->assertRedirect(url('/sr/blog/polozaj-mladih'));
+        $this->get('/en/policy/some-paper')->assertStatus(301)->assertRedirect(url('/en/blog/some-paper'));
+    }
+
+    public function test_forum_is_not_on_the_site_while_switched_off(): void
+    {
+        $this->get('/sr/forum')->assertNotFound();
+        $this->get('/en/forum')->assertNotFound();
+        $this->get('/sr')->assertDontSee('href="' . url('/sr/forum') . '"', false);
+        $this->get('/sitemap.xml')->assertDontSee('/forum');
     }
 
     public function test_unknown_english_url_shows_an_english_404(): void
@@ -224,8 +291,9 @@ class PublicSiteTest extends TestCase
 
         $this->get('/sitemap.xml')
             ->assertOk()
-            ->assertSee(url('/sr/analize/polozaj-mladih'), false)
-            ->assertSee('hreflang="en" href="' . url('/en/analysis/polozaj-mladih') . '"', false);
+            ->assertSee(url('/sr/blog/polozaj-mladih'), false)
+            ->assertSee('hreflang="en" href="' . url('/en/blog/polozaj-mladih') . '"', false)
+            ->assertDontSee('/sr/analize');
     }
 
     public function test_robots_points_to_the_absolute_sitemap_url(): void
@@ -237,11 +305,11 @@ class PublicSiteTest extends TestCase
     {
         $this->publishedPost(['title_en' => 'Youth in Niš']);
 
-        $this->getJson('/api/v1/posts?type=analysis&lang=en')
+        $this->getJson('/api/v1/posts?category=analize&lang=en')
             ->assertOk()
             ->assertJsonPath('data.0.title', 'Youth in Niš')
-            ->assertJsonPath('data.0.url', url('/en/analysis/polozaj-mladih'));
-        $this->getJson('/api/v1/posts?type=nope')->assertUnprocessable();
+            ->assertJsonPath('data.0.category.name', 'Analysis')
+            ->assertJsonPath('data.0.url', url('/en/blog/polozaj-mladih'));
         $this->getJson('/api/v1/settings')->assertOk()->assertJsonPath('name', 'Nova Generacija');
     }
 }

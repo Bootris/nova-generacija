@@ -26,10 +26,11 @@ class ListPosts extends ListRecords
     {
         $tabs = ['all' => Tab::make('Svi')];
 
-        foreach (['analysis' => 'Analize', 'policy' => 'Javne politike', 'blog' => 'Blog'] as $type => $label) {
-            $tabs[$type] = Tab::make($label)
-                ->modifyQueryUsing(fn (Builder $query) => $query->where('type', $type));
-        }
+        // Analyses and policy papers are blog categories; the rest is the plain blog.
+        $tabs['publications'] = Tab::make('Analize i javne politike')
+            ->modifyQueryUsing(fn (Builder $query) => $query->publications());
+        $tabs['blog'] = Tab::make('Ostali tekstovi')
+            ->modifyQueryUsing(fn (Builder $query) => $query->publications(false));
 
         if (auth()->user()?->canPublish()) {
             $tabs['review'] = Tab::make('Čeka odobrenje')

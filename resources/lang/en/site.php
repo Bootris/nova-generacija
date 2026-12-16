@@ -3,7 +3,7 @@
 // Interface text of the English site. Content (texts, programmes…) is edited in the admin.
 return [
     'meta' => [
-        'description' => 'Nova Generacija is a youth association from Niš, Serbia: programmes, activities, analysis, the Forum and how to join.',
+        'description' => 'Nova Generacija is a youth association from Niš, Serbia: programmes, activities, blog and how to join.',
     ],
 
     'nav' => [
@@ -13,8 +13,6 @@ return [
         'partners' => 'Partners',
         'contact' => 'Contact',
         'programs' => 'Programmes',
-        'analysis' => 'Analysis',
-        'policy' => 'Policy',
         'activities' => 'Activities',
         'forum' => 'Forum',
         'blog' => 'Blog',
@@ -34,7 +32,6 @@ return [
         'programs' => 'Our programmes',
         'all_programs' => 'All programmes',
         'all_activities' => 'All activities',
-        'all_analysis' => 'All analysis and policy',
         'all_blog' => 'All blog posts',
         'all_media' => 'All coverage',
         'read' => 'Read',
@@ -43,12 +40,6 @@ return [
         'download_pdf' => 'Download PDF',
         'register' => 'Register to attend',
         'forum_details' => 'Programme and details',
-    ],
-
-    'types' => [
-        'analysis' => 'Analysis',
-        'policy' => 'Policy paper',
-        'blog' => 'Blog',
     ],
 
     'kinds' => [
@@ -61,6 +52,8 @@ return [
     ],
 
     'home' => [
+        'motion_pause' => 'Pause animation',
+        'motion_play' => 'Play animation',
         'prev' => 'Previous',
         'next' => 'Next',
         'programs_title' => 'What we work on',
@@ -131,12 +124,9 @@ return [
     ],
 
     'posts' => [
-        'analysis_title' => 'Analysis',
-        'analysis_lead' => 'Research and data on young people and life in the local community.',
-        'policy_title' => 'Policy',
-        'policy_lead' => 'Proposals and recommendations for institutions: what exactly should change, and how.',
         'blog_title' => 'Blog',
-        'blog_lead' => 'Longer pieces and opinions by members and friends of Nova Generacija.',
+        'blog_lead' => 'Analysis, policy papers and longer pieces by members and friends of Nova Generacija.',
+        'categories' => 'Categories',
         'all' => 'All',
         'empty' => 'The first texts are on their way.',
         'reading_time' => ':min min read',

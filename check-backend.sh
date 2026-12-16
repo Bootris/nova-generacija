@@ -55,14 +55,16 @@ check_url() {
 check_url /up 200
 check_url / 302
 for path in \
-    /sr /sr/o-nama /sr/o-nama/tim /sr/programi /sr/analize /sr/javne-politike /sr/aktivnosti \
-    /sr/forum /sr/blog /sr/u-medijima /sr/kampanje /sr/pridruzi-se /sr/kontakt /sr/politika-privatnosti \
-    /en /en/about /en/programmes /en/analysis /en/policy /en/activities /en/forum /en/blog \
+    /sr /sr/o-nama /sr/o-nama/tim /sr/programi /sr/aktivnosti /sr/blog /sr/u-medijima \
+    /sr/kampanje /sr/pridruzi-se /sr/kontakt /sr/politika-privatnosti \
+    /en /en/about /en/programmes /en/activities /en/blog \
     /en/in-the-media /en/campaigns /en/join /en/contact /en/privacy-policy; do
     check_url "$path" 200
 done
 check_url /sitemap.xml 200
 check_url /potpisi-peticiju 301
+check_url /sr/analize 301
+check_url /sr/javne-politike 301
 check_url /sr/ne-postoji 404
 check_url /api/v1/settings 200
 check_url "/api/v1/posts?lang=en" 200

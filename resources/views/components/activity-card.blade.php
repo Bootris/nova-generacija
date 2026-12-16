@@ -1,11 +1,9 @@
 @props(['activity'])
 
 <article class="group relative flex h-full flex-col">
-    <div class="{{ $activity->featured_image ? '' : 'placeholder-img' }} relative aspect-[4/3] overflow-hidden rounded-lg">
-        @if ($activity->featured_image)
-            <img src="{{ $activity->imageUrl($activity->featured_image) }}" alt="{{ $activity->image_alt ?? '' }}" loading="lazy"
-                class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]">
-        @endif
+    <div class="{{ $activity->featured_image || $activity->featured_video ? '' : 'placeholder-img' }} relative aspect-[4/3] overflow-hidden rounded-lg">
+        <x-media :image="$activity->imageUrl($activity->featured_image)" :video="$activity->featured_image ? null : $activity->imageUrl($activity->featured_video)" :alt="$activity->image_alt ?? ''"
+            class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
         <span class="tag tag-coral absolute left-3 top-3">{{ $activity->kindLabel() }}</span>
     </div>
     <p class="meta mt-4">

@@ -15,7 +15,7 @@ class Campaign extends Model
     use HasImages, HasSlug, HasTranslations;
 
     protected $fillable = [
-        'title', 'title_en', 'slug', 'summary', 'summary_en', 'body', 'body_en', 'image', 'image_alt',
+        'title', 'title_en', 'slug', 'summary', 'summary_en', 'body', 'body_en', 'image', 'video', 'image_alt',
         'collect_signatures', 'is_active', 'signature_goal', 'status', 'sort_order',
     ];
 
