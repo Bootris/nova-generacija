@@ -25,9 +25,10 @@ class PostController extends Controller
         return view('posts.index', compact('posts', 'filters', 'active'));
     }
 
-    public function show(string $slug)
+    public function show(Request $request, string $slug)
     {
-        $post = Post::published()
+        $preview = $this->isPreview($request);
+        $post = ($preview ? Post::query() : Post::published())
             ->with(['category', 'program', 'author'])
             ->where('slug', $slug)
             ->firstOrFail();
@@ -43,7 +44,7 @@ class PostController extends Controller
                 ->orderByDesc('published_at')->take(3 - $related->count())->get());
         }
 
-        return view('posts.show', compact('post', 'related'));
+        return view('posts.show', compact('post', 'related', 'preview'));
     }
 
     /** Old /analize and /javne-politike addresses → the blog (filtered by that category). */

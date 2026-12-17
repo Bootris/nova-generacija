@@ -3,7 +3,10 @@
     $image = $activity->featured_image ? url($activity->imageUrl($activity->featured_image)) : null;
 @endphp
 
-<x-site-layout :title="$title" :description="\Illuminate\Support\Str::limit(strip_tags((string) $activity->tr('body')), 200)" :image="$image" type="article">
+<x-site-layout :title="$title" :description="\Illuminate\Support\Str::limit(strip_tags((string) $activity->tr('body')), 200)" :image="$image" type="article" :robots="$preview ? 'noindex, nofollow' : null">
+    @if ($preview)
+        @include('partials.preview-banner', ['record' => $activity])
+    @endif
     <article>
         <header class="mx-auto max-w-[52rem] px-5 pt-10 lg:pt-16">
             <a href="{{ lroute('activities.index') }}" class="meta inline-flex items-center gap-1.5 font-semibold text-navy hover:text-signal">

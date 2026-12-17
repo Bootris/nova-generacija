@@ -53,12 +53,12 @@ class PostsTable
             ])
             ->recordActions([
                 Action::make('preview')
-                    ->label('Pogledaj')
+                    ->label(fn (Post $r) => $r->isLive() ? 'Pogledaj' : 'Pregled')
+                    ->tooltip(fn (Post $r) => $r->isLive() ? null : 'Kako će izgledati na sajtu (link važi 24 sata)')
                     ->icon(Heroicon::OutlinedEye)
                     ->color('gray')
-                    ->url(fn (Post $r) => $r->url('sr'))
-                    ->openUrlInNewTab()
-                    ->visible(fn (Post $r) => $r->isPublished()),
+                    ->url(fn (Post $r) => $r->adminViewUrl())
+                    ->openUrlInNewTab(),
                 EditAction::make(),
                 DeleteAction::make(),
             ])

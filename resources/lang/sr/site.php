@@ -248,11 +248,20 @@ return [
         'unsubscribed_text' => 'Više vam nećemo slati newsletter. Ako se predomislite, ponovo se prijavite na dnu bilo koje stranice.',
     ],
 
+    'preview' => [
+        'title' => 'Pregled.',
+        'live' => 'Ova stranica je javna.',
+        'not_live' => 'Ova stranica još nije javna (status: :status). Vide je samo oni koji imaju ovaj link, koji važi 24 sata.',
+        'in_sr' => 'Pregled na srpskom',
+        'in_en' => 'Pregled na engleskom',
+    ],
+
     'forms' => [
         'required' => 'obavezno',
         'consent' => 'Saglasan/na sam sa obradom podataka u skladu sa :link.',
         'consent_link' => 'politikom privatnosti',
         'errors' => 'Proverite označena polja.',
+        'expired' => 'Stranica je bila predugo otvorena, pa je forma istekla. Vaši podaci su i dalje upisani, samo pošaljite ponovo.',
     ],
 
     'cookies' => [

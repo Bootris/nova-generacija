@@ -19,15 +19,18 @@ Kroz admin panel menjaš sve što posetioci vide na sajtu. Ovde stižu i prijave
 1. Otvori adresu admin panela koju ti je poslao administrator. Adresa je tajna, nemoj je deliti javno.
 2. Upiši svoju imejl adresu i lozinku.
 3. Ako si na svom računaru, možeš da štikliraš „Zapamti me“.
-4. Klikni „Prijavite se“.
+4. Klikni „Prijavi se“.
 
-Na stranici za prijavu nema dugmeta „Zaboravljena lozinka?“. Ako zaboraviš lozinku, javi se administratoru, koji ti postavlja novu.
+Ako zaboraviš lozinku, klikni „Zaboravili ste lozinku?“ na stranici za prijavu (vidi „Zaboravljena lozinka“ u delu 8).
 
-Za odjavu klikni na svoj inicijal ili sliku gore desno, pa „Odjavi se“.
+Kad klikneš na svoj inicijal gore desno, vidiš:
+
+- **Profil**: ovde sam menjaš svoje ime, imejl i lozinku.
+- **Odjavi se**.
 
 ### Meni
 
-Meni sa leve strane je podeljen u četiri grupe:
+Na vrhu menija su **Nadzorna tabla** i **Uputstvo** (ovo što čitaš). Ostatak je podeljen u četiri grupe:
 
 - **Sadržaj**: Tekstovi, Aktivnosti, Programi, Kampanje, Kategorije bloga
 - **O nama**: Tim, Partneri, U medijima, Fotografije (početna), Stranice
@@ -114,11 +117,13 @@ Samo kod stranica možeš sam da upišeš adresu (vidi „Stranice“).
 
 ### Kako da vidiš kako izgleda na sajtu
 
-- Kod tekstova postoji dugme **Pogledaj** u spisku i **Pogledaj na sajtu** gore desno na stranici za uređivanje. Pojavljuje se tek kad je tekst objavljen.
+- Kod tekstova i aktivnosti postoji dugme u spisku i gore desno na stranici za uređivanje:
+  - dok tekst nije javan (nacrt, čeka odobrenje ili zakazan za kasnije), dugme se zove **Pregled**. Otvara stranicu tačno kako će izgledati, sa ružičastom trakom na vrhu „Pregled. Ova stranica još nije javna“. U traci su i linkovi za pregled na srpskom i engleskom.
+  - kad je javan, dugme se zove **Pogledaj** (u spisku) ili **Pogledaj na sajtu**.
 - Kod stranica dugme **Pogledaj** postoji uvek.
 - Za ostalo otvori sajt u novoj kartici pregledača i osveži stranicu.
 
-Nacrt ne možeš da pogledaš na sajtu. Pregledaj ga u formi pre objave.
+Pregled prikazuje poslednje **sačuvane** izmene, zato prvo sačuvaj. Link za pregled važi 24 sata i možeš da ga pošalješ nekom iz tima da pročita tekst pre objave. Posle 24 sata link prestaje da radi, a novi dobiješ ponovnim klikom na **Pregled**. Google ne prikazuje stranice za pregled.
 
 ### Pretraga, filteri i redosled
 
@@ -138,10 +143,10 @@ Urednik i administrator vide:
 - **Nove prijave (Pridruži se)**: koliko prijava ima status „Nova“. Klik vodi na prijave.
 - **Čeka odobrenje**: tekstovi i izveštaji koje su poslali autori. Klik vodi na tekstove koji čekaju.
 - **Nepročitane poruke**: poruke sa kontakt forme koje niko nije otvorio.
-- **Objavljeno ovog meseca**: koliko je tekstova objavljeno ovog meseca. Cilj je 2 bloga i 2 izveštaja mesečno.
+- **Objavljeno ovog meseca**: na primer „3 + 1“, što znači 3 teksta i 1 izveštaj sa aktivnosti ovog meseca. Izveštaji se broje po datumu održavanja aktivnosti. Cilj je 2 + 2 mesečno, i tada kartica postaje zelena.
 - **Newsletter**: broj aktivnih pretplatnika.
 
-Autor vidi svoje brojke: **Moji nacrti**, **Poslato uredniku** i **Objavljeni tekstovi**.
+Autor vidi svoje brojke: **Moji nacrti**, **Poslato uredniku** i **Objavljeno**. Broje se tekstovi i izveštaji zajedno.
 
 ---
 
@@ -549,9 +554,9 @@ Polja:
 1. Otvori **Korisnici** i klikni **Uredi** kod osobe.
 2. Upiši novu lozinku i sačuvaj.
 
-Isto tako menjaš i svoju lozinku. Ostali korisnici ne mogu sami da promene lozinku, nego se javljaju administratoru.
+Svako svoju lozinku menja i sam, u **Profilu** (klik na inicijal gore desno), ili preko „Zaboravili ste lozinku?“ na stranici za prijavu.
 
-Kad neko više ne radi na sajtu, obriši njegov nalog. Pazi da uvek postoji bar jedan administrator.
+Kad neko više ne radi na sajtu, obriši njegov nalog. Svoj nalog ne možeš da obrišeš, pa uvek ostaje bar jedan administrator.
 
 ### Podešavanja sajta
 
@@ -682,7 +687,11 @@ Meni zavisi od uloge. Autor vidi samo Tekstove i Aktivnosti. Korisnike i Podeša
 
 ### Zaboravljena lozinka
 
-Na stranici za prijavu nema opcije za novu lozinku. Javi se administratoru da ti postavi novu.
+1. Na stranici za prijavu klikni **Zaboravili ste lozinku?**.
+2. Upiši imejl sa kojim se prijavljuješ.
+3. Na imejl stiže link za novu lozinku. Klikni ga i upiši novu lozinku.
+
+Ako imejl ne stigne za nekoliko minuta, pogledaj spam. Ako ni tamo nije, javi se administratoru da ti postavi novu lozinku.
 
 ### Lični podaci su privatni
 

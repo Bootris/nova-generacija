@@ -4,6 +4,8 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Session\TokenMismatchException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -28,5 +30,18 @@ return Application::configure(basePath: dirname(__DIR__))
             }
 
             return null;
+        });
+
+        // A public form sent with an expired security token (page left open past the
+        // session lifetime, or someone logged in to the admin in another tab): instead
+        // of a bare "419 Page expired", go back to the form with everything still filled in.
+        $exceptions->render(function (HttpException $e, Request $request) {
+            if (! $e->getPrevious() instanceof TokenMismatchException || ! $request->routeIs('forms.*') || $request->expectsJson()) {
+                return null;
+            }
+
+            return back()
+                ->withInput($request->except(['_token', 'website']))
+                ->with('form_expired', $request->route()->getName());
         });
     })->create();

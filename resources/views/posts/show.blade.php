@@ -6,7 +6,10 @@
     $missingEnglish = app()->getLocale() === 'en' && ! $post->hasTranslation('body');
 @endphp
 
-<x-site-layout :title="$seoTitle" :description="$seoDescription" :image="$image" type="article">
+<x-site-layout :title="$seoTitle" :description="$seoDescription" :image="$image" type="article" :robots="$preview ? 'noindex, nofollow' : null">
+    @if ($preview)
+        @include('partials.preview-banner', ['record' => $post])
+    @endif
     <x-slot:head>
         <script type="application/ld+json">
         {!! json_encode([

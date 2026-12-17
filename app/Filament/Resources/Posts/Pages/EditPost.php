@@ -18,12 +18,12 @@ class EditPost extends \Filament\Resources\Pages\EditRecord
     {
         return [
             Action::make('preview')
-                ->label('Pogledaj na sajtu')
+                ->label(fn () => $this->record->isLive() ? 'Pogledaj na sajtu' : 'Pregled')
+                ->tooltip(fn () => $this->record->isLive() ? null : 'Kako će izgledati na sajtu, sa poslednjim sačuvanim izmenama (link važi 24 sata)')
                 ->icon(Heroicon::OutlinedEye)
                 ->color('gray')
-                ->url(fn () => $this->record->url('sr'))
-                ->openUrlInNewTab()
-                ->visible(fn () => $this->record->isPublished()),
+                ->url(fn () => $this->record->adminViewUrl())
+                ->openUrlInNewTab(),
             DeleteAction::make(),
         ];
     }

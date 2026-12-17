@@ -248,11 +248,20 @@ return [
         'unsubscribed_text' => 'We will no longer send you the newsletter. If you change your mind, subscribe again at the bottom of any page.',
     ],
 
+    'preview' => [
+        'title' => 'Preview.',
+        'live' => 'This page is public.',
+        'not_live' => 'This page is not public yet (status: :status). Only people with this link can see it; the link works for 24 hours.',
+        'in_sr' => 'Preview in Serbian',
+        'in_en' => 'Preview in English',
+    ],
+
     'forms' => [
         'required' => 'required',
         'consent' => 'I agree to the processing of my data in line with the :link.',
         'consent_link' => 'privacy policy',
         'errors' => 'Please check the highlighted fields.',
+        'expired' => 'This page was open for a long time, so the form expired. Your details are still filled in, just send it again.',
     ],
 
     'cookies' => [

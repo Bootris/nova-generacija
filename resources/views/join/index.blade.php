@@ -41,6 +41,7 @@
             @endif
 
             <x-flash key="joined" :message="__('site.join.success')" />
+            <x-form-expired form="forms.join" />
             @if ($errors->any())
                 <p class="field-error mt-4" role="alert">{{ __('site.forms.errors') }}</p>
             @endif

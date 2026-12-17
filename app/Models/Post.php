@@ -58,6 +58,16 @@ class Post extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    protected function showRoute(): string
+    {
+        return 'blog.show';
+    }
+
+    public function isLive(): bool
+    {
+        return $this->isPublished() && $this->published_at && $this->published_at->lte(now());
+    }
+
     public function scopePublished(Builder $query): Builder
     {
         return $query->where('status', self::STATUS_PUBLISHED)

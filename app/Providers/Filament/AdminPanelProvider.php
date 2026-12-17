@@ -28,6 +28,8 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path(config('site.admin_path'))
             ->login()
+            ->passwordReset()
+            ->profile(isSimple: false)
             ->brandName(fn (): string => \App\Models\Setting::get('site_name', config('site.name')))
             ->brandLogo(fn () => view('filament.brand'))
             ->brandLogoHeight('2.25rem')

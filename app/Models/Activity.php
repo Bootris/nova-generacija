@@ -47,6 +47,11 @@ class Activity extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    protected function showRoute(): string
+    {
+        return 'activities.show';
+    }
+
     public function scopePublished(Builder $query): Builder
     {
         return $query->where('status', self::STATUS_PUBLISHED);

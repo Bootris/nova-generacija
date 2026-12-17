@@ -23,16 +23,19 @@ class Overview extends StatsOverviewWidget
         $user = auth()->user();
 
         if (! $user->canPublish()) {
-            $mine = Post::where('user_id', $user->id);
+            // Texts and activity reports together: an author writes both.
+            $mine = fn (string $status) => Post::where('user_id', $user->id)->where('status', $status)->count()
+                + Activity::where('user_id', $user->id)->where('status', $status)->count();
 
             return [
-                Stat::make('Moji nacrti', (clone $mine)->where('status', Post::STATUS_DRAFT)->count())
-                    ->description('Tekstovi na kojima radiš')
+                Stat::make('Moji nacrti', $mine(Post::STATUS_DRAFT))
+                    ->description('Tekstovi i izveštaji na kojima radiš')
                     ->url(route('filament.admin.resources.posts.index')),
-                Stat::make('Poslato uredniku', (clone $mine)->where('status', Post::STATUS_REVIEW)->count())
+                Stat::make('Poslato uredniku', $mine(Post::STATUS_REVIEW))
                     ->description('Čeka odobrenje')
                     ->color('warning'),
-                Stat::make('Objavljeni tekstovi', (clone $mine)->where('status', Post::STATUS_PUBLISHED)->count())
+                Stat::make('Objavljeno', $mine(Post::STATUS_PUBLISHED))
+                    ->description('Tekstovi i izveštaji')
                     ->color('success'),
             ];
         }
@@ -41,6 +44,8 @@ class Overview extends StatsOverviewWidget
         $unread = ContactMessage::whereNull('read_at')->count();
         $review = Post::awaitingReview()->count() + Activity::awaitingReview()->count();
         $monthPosts = Post::published()->where('published_at', '>=', now()->startOfMonth())->count();
+        // Activities have no publish date: count published reports of this month's activities.
+        $monthReports = Activity::published()->where('happened_on', '>=', now()->startOfMonth()->toDateString())->count();
 
         $stats = [
             Stat::make('Nove prijave (Pridruži se)', $newApplications)
@@ -55,9 +60,9 @@ class Overview extends StatsOverviewWidget
                 ->description('Kontakt forma')
                 ->color($unread ? 'warning' : 'gray')
                 ->url(route('filament.admin.resources.contact-messages.index')),
-            Stat::make('Objavljeno ovog meseca', $monthPosts)
-                ->description('Cilj: 2 bloga i 2 izveštaja mesečno')
-                ->color($monthPosts >= 2 ? 'success' : 'gray'),
+            Stat::make('Objavljeno ovog meseca', "{$monthPosts} + {$monthReports}")
+                ->description("Tekstova: {$monthPosts}, izveštaja: {$monthReports}. Cilj: 2 + 2 mesečno")
+                ->color($monthPosts >= 2 && $monthReports >= 2 ? 'success' : 'gray'),
             Stat::make('Newsletter', NewsletterSubscriber::active()->count())
                 ->description('aktivnih pretplatnika')
                 ->url(route('filament.admin.resources.newsletter-subscribers.index')),

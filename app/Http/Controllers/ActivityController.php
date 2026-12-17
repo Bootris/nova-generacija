@@ -22,12 +22,13 @@ class ActivityController extends Controller
         return view('activities.index', compact('activities', 'programs', 'active'));
     }
 
-    public function show(string $slug)
+    public function show(Request $request, string $slug)
     {
-        $activity = Activity::published()->with('program')->where('slug', $slug)->firstOrFail();
+        $preview = $this->isPreview($request);
+        $activity = ($preview ? Activity::query() : Activity::published())->with('program')->where('slug', $slug)->firstOrFail();
 
         $more = Activity::published()->whereKeyNot($activity->id)->orderByDesc('happened_on')->take(3)->get();
 
-        return view('activities.show', compact('activity', 'more'));
+        return view('activities.show', compact('activity', 'more', 'preview'));
     }
 }

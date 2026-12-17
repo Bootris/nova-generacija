@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Activities\Tables;
 
 use App\Models\Activity;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -11,6 +12,7 @@ use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 
 class ActivitiesTable
@@ -41,6 +43,13 @@ class ActivitiesTable
                 SelectFilter::make('program')->label('Program')->relationship('program', 'title'),
             ])
             ->recordActions([
+                Action::make('preview')
+                    ->label(fn (Activity $r) => $r->isLive() ? 'Pogledaj' : 'Pregled')
+                    ->tooltip(fn (Activity $r) => $r->isLive() ? null : 'Kako će izgledati na sajtu (link važi 24 sata)')
+                    ->icon(Heroicon::OutlinedEye)
+                    ->color('gray')
+                    ->url(fn (Activity $r) => $r->adminViewUrl())
+                    ->openUrlInNewTab(),
                 EditAction::make(),
                 DeleteAction::make(),
             ])

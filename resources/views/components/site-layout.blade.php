@@ -244,6 +244,7 @@
                     <h2 class="title-3 text-white">{{ __('site.newsletter.title') }}</h2>
                     <p class="mt-2 text-navy-100/85">{{ Setting::tr($site, 'newsletter_intro', '') }}</p>
                     <x-flash key="subscribed" :message="__('site.newsletter.success')" />
+                    <x-form-expired form="forms.newsletter" />
                     <form method="POST" action="{{ route('forms.newsletter') }}" class="mt-5" novalidate>
                         @csrf
                         <input type="hidden" name="locale" value="{{ $locale }}">

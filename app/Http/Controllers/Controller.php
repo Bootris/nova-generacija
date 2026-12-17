@@ -18,4 +18,10 @@ abstract class Controller
             app()->setLocale($locale);
         }
     }
+
+    /** A signed "Pregled" link from the admin (see HasEditorialStatus::previewUrl()). */
+    protected function isPreview(Request $request): bool
+    {
+        return $request->has('pregled') && $request->hasValidSignature();
+    }
 }

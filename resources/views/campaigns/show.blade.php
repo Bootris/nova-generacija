@@ -34,6 +34,7 @@
                     <x-flash key="signed" :message="__('site.campaign.signed')" />
 
                     @if ($campaign->acceptsSignatures())
+                        <x-form-expired form="forms.campaign.sign" />
                         @if ($errors->any())
                             <p class="field-error mt-4" role="alert">{{ __('site.forms.errors') }}</p>
                         @endif

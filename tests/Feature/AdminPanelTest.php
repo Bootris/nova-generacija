@@ -6,6 +6,9 @@ use App\Filament\Pages\ManageSettings;
 use App\Filament\Resources\Pages\Pages\EditPage;
 use App\Filament\Resources\Pages\Pages\ListPages;
 use App\Filament\Resources\Posts\Pages\CreatePost;
+use App\Filament\Resources\Users\Pages\EditUser;
+use App\Filament\Resources\Users\Pages\ListUsers;
+use App\Filament\Widgets\Overview;
 use App\Models\Activity;
 use App\Models\Campaign;
 use App\Models\CampaignSignature;
@@ -24,6 +27,7 @@ use App\Models\TeamMember;
 use App\Models\Setting;
 use App\Models\User;
 use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -257,6 +261,53 @@ class AdminPanelTest extends TestCase
         $this->assertSame('full', Setting::get('hero_layout'));
         $this->assertFalse((bool) Setting::get('hero_effect'));
         $this->assertSame('Druga poruka', Setting::get('hero_messages')[0]['text']);
+    }
+
+    public function test_nobody_can_delete_their_own_account(): void
+    {
+        $admin = $this->user(User::ROLE_ADMIN);
+        $other = $this->user(User::ROLE_EDITOR);
+
+        Livewire::actingAs($admin)->test(EditUser::class, ['record' => $admin->getRouteKey()])
+            ->assertActionHidden(DeleteAction::class);
+        Livewire::actingAs($admin)->test(EditUser::class, ['record' => $other->getRouteKey()])
+            ->assertActionVisible(DeleteAction::class);
+
+        Livewire::actingAs($admin)->test(ListUsers::class)
+            ->assertTableActionHidden(DeleteAction::class, $admin)
+            ->callTableBulkAction(DeleteBulkAction::class, [$admin, $other]);
+
+        $this->assertModelExists($admin);
+        $this->assertModelMissing($other);
+    }
+
+    public function test_users_can_reset_a_forgotten_password_and_edit_their_profile(): void
+    {
+        $this->get($this->url('/login'))->assertOk()->assertSee($this->url('/password-reset/request'), false);
+        $this->get($this->url('/password-reset/request'))->assertOk();
+
+        $this->actingAs($this->user(User::ROLE_AUTHOR))->get($this->url('/profile'))->assertOk();
+    }
+
+    public function test_view_button_opens_a_preview_while_a_text_is_not_live(): void
+    {
+        $draft = $this->makePost(['status' => Post::STATUS_DRAFT, 'published_at' => null]);
+        $scheduled = $this->makePost(['title' => 'Zakazano', 'published_at' => now()->addWeek()]);
+        $live = $this->makePost(['title' => 'Objavljeno']);
+
+        $this->assertStringContainsString('signature=', $draft->adminViewUrl());
+        $this->assertStringContainsString('signature=', $scheduled->adminViewUrl());
+        $this->assertSame($live->url('sr'), $live->adminViewUrl());
+    }
+
+    public function test_dashboard_counts_texts_and_activity_reports_this_month(): void
+    {
+        $this->makePost();
+        Activity::create(['title' => 'Radionica', 'kind' => 'workshop', 'happened_on' => now(), 'status' => 'published']);
+
+        Livewire::actingAs($this->user(User::ROLE_EDITOR))->test(Overview::class)
+            ->assertSee('1 + 1')
+            ->assertSee('Tekstova: 1, izveštaja: 1');
     }
 
     public function test_users_without_a_panel_role_cannot_access_admin(): void

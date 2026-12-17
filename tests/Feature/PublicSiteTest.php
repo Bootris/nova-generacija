@@ -6,6 +6,7 @@ use App\Mail\ContactFormConfirmation;
 use App\Mail\ContactFormSubmitted;
 use App\Mail\MembershipApplicationConfirmation;
 use App\Mail\MembershipApplicationSubmitted;
+use App\Models\Activity;
 use App\Models\Campaign;
 use App\Models\Category;
 use App\Models\MembershipApplication;
@@ -13,6 +14,7 @@ use App\Models\NewsletterSubscriber;
 use App\Models\Post;
 use App\Models\Setting;
 use Database\Seeders\DatabaseSeeder;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
@@ -81,6 +83,52 @@ class PublicSiteTest extends TestCase
         $this->get('/sr/blog/polozaj-mladih')->assertOk()
             ->assertSee('posts/video/klip.mp4', false)
             ->assertSee('data-autoplay', false);
+    }
+
+    public function test_an_expired_form_goes_back_with_the_input_and_a_message(): void
+    {
+        // Laravel skips the CSRF check in tests; switch it back on for this one.
+        $this->app->bind(ValidateCsrfToken::class, fn ($app) => new class($app, $app['encrypter']) extends ValidateCsrfToken
+        {
+            protected function runningUnitTests()
+            {
+                return false;
+            }
+        });
+
+        $this->from('/sr/pridruzi-se')
+            ->post('/forms/join', ['_token' => 'stari-token', 'full_name' => 'Ana Anić', 'email' => 'ana@example.test', 'locale' => 'sr'])
+            ->assertRedirect('/sr/pridruzi-se')
+            ->assertSessionHas('form_expired', 'forms.join')
+            ->assertSessionHasInput('full_name', 'Ana Anić');
+        $this->assertDatabaseCount('membership_applications', 0);
+
+        $this->get('/sr/pridruzi-se')->assertOk()
+            ->assertSee('Stranica je bila predugo otvorena')
+            ->assertSee('value="Ana Anić"', false);
+    }
+
+    public function test_drafts_open_only_through_the_signed_admin_preview(): void
+    {
+        $post = $this->publishedPost(['status' => Post::STATUS_DRAFT, 'published_at' => null]);
+        $activity = Activity::create(['title' => 'Radionica', 'slug' => 'radionica', 'kind' => 'workshop', 'happened_on' => now(), 'status' => Post::STATUS_REVIEW]);
+
+        foreach ([$post, $activity] as $record) {
+            $this->get($record->url('sr'))->assertNotFound();
+            $this->get($record->url('sr') . '?pregled=1')->assertNotFound();
+            $this->get($record->previewUrl('sr') . 'x')->assertNotFound();
+
+            $this->get($record->previewUrl('sr'))->assertOk()
+                ->assertSee('Ova stranica još nije javna')
+                ->assertSee('noindex, nofollow', false);
+            $this->get($record->previewUrl('en'))->assertOk()->assertSee('not public yet');
+            $this->assertSame($record->previewUrl(), $record->adminViewUrl());
+        }
+
+        $link = $post->previewUrl('sr');
+        $this->travel(25)->hours();
+        $this->get($link)->assertNotFound();
+        $this->travelBack();
     }
 
     public function test_root_redirects_to_the_serbian_home_page(): void

@@ -37,7 +37,7 @@ php artisan test            # feature testovi (SQLite u memoriji)
 | Imejl | iz `SEED_ADMIN_EMAIL` |
 | Lozinka | iz `SEED_ADMIN_PASSWORD` |
 
-> ⚠ **Odmah promeni lozinku** (Sistem → Korisnici).
+> ⚠ **Odmah promeni lozinku** (klik na inicijal gore desno → Profil).
 
 **Uputstvo za korišćenje** je u samom adminu (stavka **Uputstvo** u meniju), a isti tekst je u
 [`docs/UPUTSTVO.md`](docs/UPUTSTVO.md). Kad se admin promeni, dopuni i uputstvo.
@@ -64,12 +64,12 @@ napomenom da prevod još ne postoji. Na kartici English tada stoji oznaka
 
 | Grupa | Resurs | Šta radi |
 |---|---|---|
-| Sadržaj | **Tekstovi** | blog; „Analize“ i „Javne politike“ su kategorije i prikazuju se i u posebnom odeljku na početnoj; urednik teksta, naslovna slika sa alt tekstom, PDF prilog, YouTube/Vimeo, oblast (program), kategorija, nacrt / čeka odobrenje / objavljeno, zakazivanje, SEO, pregled pre objave |
+| Sadržaj | **Tekstovi** | blog; „Analize“ i „Javne politike“ su kategorije i prikazuju se i u posebnom odeljku na početnoj; urednik teksta, naslovna slika sa alt tekstom, PDF prilog, YouTube/Vimeo, oblast (program), kategorija, nacrt / čeka odobrenje / objavljeno, zakazivanje, SEO, **Pregled** pre objave (potpisan link, važi 24 h) |
 | | **Aktivnosti** | izveštaji sa radionica, predavanja, akcija i posmatranja izbora; datum, mesto, galerija |
 | | **Programi** | osam oblasti rada (ikonica, opis, ciljna grupa, fotografija, redosled) |
 | | **Forum (konferencije)** | trenutno isključen i sakriven (vidi ispod „Forum“) |
 | | **Kampanje** | peticije i akcije; prikupljanje potpisa se uključuje i isključuje, a cilj u broju potpisa je opcion |
-| | **Kategorije**, **Galerija** | kategorije bloga; fotografije Niša za traku na početnoj |
+| | **Kategorije**, **Fotografije (početna)** | kategorije bloga; fotografije Niša za traku na početnoj |
 | O nama | **Tim**, **Partneri**, **U medijima** | upravni odbor / tim / volonteri; partneri i donatori sa logom; linkovi na tekstove o udruženju |
 | | **Stranice** | politika privatnosti i politika kolačića (ne mogu se obrisati jer na njih vode sve forme) i druge statične strane na `/sr/stranica/{adresa}` |
 | Prijave | **Pridruži se** | prijave sa forme: status (nova / kontaktiran / uključen / arhivirana), interna beleška, izvoz u CSV |

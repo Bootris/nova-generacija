@@ -52,6 +52,7 @@
         <section id="poruka" class="scroll-mt-24">
             <h2 class="title-2 text-navy">{{ __('site.contact.form_title') }}</h2>
             <x-flash key="contact_success" :message="__('site.contact.success')" />
+            <x-form-expired form="forms.contact" />
             @if ($errors->any())
                 <p class="field-error mt-4" role="alert">{{ __('site.forms.errors') }}</p>
             @endif
