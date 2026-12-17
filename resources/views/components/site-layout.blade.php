@@ -308,6 +308,9 @@
                 <p>© {{ date('Y') }} {{ $siteName }}. {{ __('site.footer.rights') }}</p>
                 <p>{{ $site['city'] ?? 'Niš' }}, {{ __('site.footer.since', ['year' => $site['founded_year'] ?? '2021']) }}</p>
             </div>
+            <div class="mt-5 flex justify-center sm:justify-end">
+                <x-studio-mark />
+            </div>
         </div>
     </footer>
 
