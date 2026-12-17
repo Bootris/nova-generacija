@@ -237,6 +237,27 @@ class PublicSiteTest extends TestCase
         Mail::assertSent(MembershipApplicationConfirmation::class, fn ($mail) => $mail->hasTo('ana@example.test') && $mail->locale === 'en');
     }
 
+    public function test_join_form_needs_only_name_email_age_and_consent(): void
+    {
+        Mail::fake();
+
+        $this->post('/forms/join', ['locale' => 'sr', 'full_name' => 'Marko', 'email' => 'marko@example.test', 'age' => 25])
+            ->assertSessionHasErrors('consent');
+        $this->assertDatabaseCount('membership_applications', 0);
+
+        $this->post('/forms/join', ['locale' => 'sr', 'full_name' => 'Marko', 'email' => 'marko@example.test', 'age' => 25, 'consent' => '1'])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('joined');
+
+        $application = MembershipApplication::firstOrFail();
+        $this->assertNull($application->city);
+        $this->assertEmpty($application->interests);
+        Mail::assertSent(MembershipApplicationSubmitted::class, fn ($mail) => str_contains($mail->render(), 'Marko'));
+        Mail::assertSent(MembershipApplicationConfirmation::class, fn ($mail) => str_contains($mail->render(), 'Marko'));
+
+        $this->get('/sr/pridruzi-se')->assertOk()->assertSee('data-guard', false)->assertSee('data-guard-status', false);
+    }
+
     public function test_minors_need_parental_consent_to_join(): void
     {
         Mail::fake();

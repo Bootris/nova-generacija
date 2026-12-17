@@ -207,7 +207,8 @@ return [
         'age' => 'Godine',
         'city' => 'Grad ili opština',
         'interests' => 'Čime bi voleo/la da se baviš?',
-        'interests_hint' => 'Možeš izabrati više.',
+        'interests_hint' => 'Nije obavezno, možeš izabrati više.',
+        'parental_short' => 'saglasnost roditelja',
         'interest_options' => [
             'volunteering' => 'Volontiranje',
             'membership' => 'Članstvo',
@@ -262,6 +263,9 @@ return [
         'consent_link' => 'politikom privatnosti',
         'errors' => 'Proverite označena polja.',
         'expired' => 'Stranica je bila predugo otvorena, pa je forma istekla. Vaši podaci su i dalje upisani, samo pošaljite ponovo.',
+        'missing' => 'Još nedostaje:',
+        'sending' => 'Šaljem…',
+        'consent_short' => 'saglasnost sa politikom privatnosti',
     ],
 
     'cookies' => [

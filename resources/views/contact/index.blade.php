@@ -54,9 +54,9 @@
             <x-flash key="contact_success" :message="__('site.contact.success')" />
             <x-form-expired form="forms.contact" />
             @if ($errors->any())
-                <p class="field-error mt-4" role="alert">{{ __('site.forms.errors') }}</p>
+                <p class="field-error mt-4" role="alert" data-form-errors>{{ __('site.forms.errors') }}</p>
             @endif
-            <form method="POST" action="{{ route('forms.contact') }}" class="mt-8 grid max-w-2xl gap-6" novalidate>
+            <form method="POST" action="{{ route('forms.contact') }}" class="mt-8 grid max-w-2xl gap-6" novalidate data-guard>
                 @csrf
                 <x-honeypot />
                 <div class="grid gap-6 sm:grid-cols-2">
@@ -67,9 +67,7 @@
                 </div>
                 <x-field name="message" :label="__('site.contact.message')" required textarea :rows="6" />
                 <x-consent />
-                <div>
-                    <button type="submit" class="btn btn-join">{{ __('site.contact.submit') }}</button>
-                </div>
+                <x-submit :label="__('site.contact.submit')" />
             </form>
         </section>
     </div>

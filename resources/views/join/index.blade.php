@@ -43,10 +43,10 @@
             <x-flash key="joined" :message="__('site.join.success')" />
             <x-form-expired form="forms.join" />
             @if ($errors->any())
-                <p class="field-error mt-4" role="alert">{{ __('site.forms.errors') }}</p>
+                <p class="field-error mt-4" role="alert" data-form-errors>{{ __('site.forms.errors') }}</p>
             @endif
 
-            <form method="POST" action="{{ route('forms.join') }}" class="mt-8 grid gap-6" novalidate data-join-form>
+            <form method="POST" action="{{ route('forms.join') }}" class="mt-8 grid gap-6" novalidate data-join-form data-guard>
                 @csrf
                 <x-honeypot />
                 <div class="grid gap-6 sm:grid-cols-2">
@@ -54,11 +54,11 @@
                     <x-field name="email" type="email" :label="__('site.join.email')" required autocomplete="email" />
                     <x-field name="phone" type="tel" :label="__('site.join.phone')" autocomplete="tel" />
                     <x-field name="age" type="number" :label="__('site.join.age')" required min="12" max="99" inputmode="numeric" data-age />
-                    <x-field name="city" :label="__('site.join.city')" required autocomplete="address-level2" />
+                    <x-field name="city" :label="__('site.join.city')" autocomplete="address-level2" />
                 </div>
 
                 <fieldset>
-                    <legend class="field-label">{{ __('site.join.interests') }}<span class="text-coral-deep" aria-hidden="true"> *</span></legend>
+                    <legend class="field-label">{{ __('site.join.interests') }}</legend>
                     <p class="meta -mt-1 mb-3">{{ __('site.join.interests_hint') }}</p>
                     <div class="flex flex-wrap gap-2.5">
                         @foreach (__('site.join.interest_options') as $value => $label)
@@ -77,7 +77,7 @@
                 <div data-minor @if (! (old('age') && (int) old('age') < 18)) hidden @endif class="rounded-lg border border-coral/60 bg-coral-soft p-4">
                     <p class="mb-3 font-semibold text-navy">{{ __('site.join.minor_note') }}</p>
                     <label class="check">
-                        <input type="checkbox" name="parental_consent" value="1" @checked(old('parental_consent')) @error('parental_consent') aria-invalid="true" @enderror>
+                        <input type="checkbox" name="parental_consent" value="1" data-guard-label="{{ __('site.join.parental_short') }}" @checked(old('parental_consent')) @error('parental_consent') aria-invalid="true" @enderror>
                         <span>{{ __('site.join.parental_consent') }}</span>
                     </label>
                     @error('parental_consent')<p class="field-error">{{ $message }}</p>@enderror
@@ -85,9 +85,7 @@
 
                 <x-consent />
 
-                <div>
-                    <button type="submit" class="btn btn-join">{{ __('site.join.submit') }}</button>
-                </div>
+                <x-submit :label="__('site.join.submit')" />
             </form>
         </div>
     </section>

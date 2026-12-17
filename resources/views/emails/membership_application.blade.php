@@ -9,8 +9,12 @@
         <p style="margin:0 0 4px;"><strong>Telefon:</strong> {{ $application->phone }}</p>
     @endif
     <p style="margin:0 0 4px;"><strong>Godine:</strong> {{ $application->age }}@if ($application->isMinor()) (maloletan/na, saglasnost roditelja: {{ $application->parental_consent ? 'da' : 'ne' }})@endif</p>
-    <p style="margin:0 0 4px;"><strong>Grad:</strong> {{ $application->city }}</p>
-    <p style="margin:0 0 4px;"><strong>Interesovanja:</strong> {{ $application->interestLabels() }}</p>
+    @if ($application->city)
+        <p style="margin:0 0 4px;"><strong>Grad:</strong> {{ $application->city }}</p>
+    @endif
+    @if (! empty($application->interests))
+        <p style="margin:0 0 4px;"><strong>Interesovanja:</strong> {{ $application->interestLabels() }}</p>
+    @endif
     <p style="margin:0 0 4px;"><strong>Jezik sajta:</strong> {{ strtoupper($application->locale ?? 'sr') }}</p>
     @if ($application->message)
         <div style="margin-top:20px;padding:16px 20px;background:#F5F7FB;border-left:3px solid #E8857F;border-radius:6px;white-space:pre-line;">{{ $application->message }}</div>

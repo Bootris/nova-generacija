@@ -207,7 +207,8 @@ return [
         'age' => 'Age',
         'city' => 'Town or municipality',
         'interests' => 'What would you like to do?',
-        'interests_hint' => 'Choose as many as you like.',
+        'interests_hint' => 'Optional, choose as many as you like.',
+        'parental_short' => 'parental consent',
         'interest_options' => [
             'volunteering' => 'Volunteering',
             'membership' => 'Membership',
@@ -262,6 +263,9 @@ return [
         'consent_link' => 'privacy policy',
         'errors' => 'Please check the highlighted fields.',
         'expired' => 'This page was open for a long time, so the form expired. Your details are still filled in, just send it again.',
+        'missing' => 'Still missing:',
+        'sending' => 'Sending…',
+        'consent_short' => 'consent to the privacy policy',
     ],
 
     'cookies' => [

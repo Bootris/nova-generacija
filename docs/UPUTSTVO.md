@@ -466,7 +466,7 @@ U ovoj grupi su lični podaci ljudi koji su popunili forme na sajtu. Vide ih sam
 
 Prijave sa forme „Pridruži se“. Broj u meniju pokazuje koliko prijava ima status „Nova“.
 
-U spisku vidiš ime, godine i grad, interesovanja, imejl, telefon, status i datum. Neotvorene prijave su podebljane. Kod osoba mlađih od 18 godina piše „maloletan“.
+U spisku vidiš ime, godine i grad, interesovanja, imejl, telefon, status i datum. Obavezni su samo ime, imejl, godine i saglasnost; grad, telefon, interesovanja i poruka mogu biti prazni. Neotvorene prijave su podebljane. Kod osoba mlađih od 18 godina piše „maloletan“.
 
 Statusi prijave:
 

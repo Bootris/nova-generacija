@@ -36,9 +36,9 @@
                     @if ($campaign->acceptsSignatures())
                         <x-form-expired form="forms.campaign.sign" />
                         @if ($errors->any())
-                            <p class="field-error mt-4" role="alert">{{ __('site.forms.errors') }}</p>
+                            <p class="field-error mt-4" role="alert" data-form-errors>{{ __('site.forms.errors') }}</p>
                         @endif
-                        <form method="POST" action="{{ route('forms.campaign.sign', $campaign) }}" class="mt-6 grid gap-4" novalidate>
+                        <form method="POST" action="{{ route('forms.campaign.sign', $campaign) }}" class="mt-6 grid gap-4" novalidate data-guard>
                             @csrf
                             <x-honeypot />
                             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
@@ -51,7 +51,7 @@
                             <x-field name="phone" type="tel" :label="__('site.campaign.phone')" autocomplete="tel" />
                             <x-field name="reason" :label="__('site.campaign.reason')" textarea :rows="3" />
                             <x-consent />
-                            <button type="submit" class="btn btn-join w-full justify-center">{{ __('site.campaign.submit') }}</button>
+                            <x-submit :label="__('site.campaign.submit')" class="w-full justify-center" />
                         </form>
                     @else
                         <p class="mt-6 rounded-lg bg-mist p-4 text-ink-soft">{{ __('site.campaign.closed') }}</p>

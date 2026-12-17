@@ -20,7 +20,7 @@ class MembershipApplicationInfolist
                     ->components([
                         TextEntry::make('full_name')->label('Ime i prezime'),
                         TextEntry::make('age')->label('Godine'),
-                        TextEntry::make('city')->label('Grad / opština'),
+                        TextEntry::make('city')->label('Grad / opština')->placeholder('Nije navedeno'),
                         TextEntry::make('email')->label('Imejl')->url(fn (MembershipApplication $r) => 'mailto:' . $r->email),
                         TextEntry::make('phone')->label('Telefon')->placeholder('—')
                             ->url(fn (MembershipApplication $r) => $r->phone ? 'tel:' . preg_replace('/[^+\d]/', '', $r->phone) : null),
@@ -31,7 +31,7 @@ class MembershipApplicationInfolist
                 Section::make('Interesovanja i poruka')
                     ->columnSpanFull()
                     ->components([
-                        TextEntry::make('interests')->label('Čime bi voleo da se bavi')->state(fn (MembershipApplication $r) => $r->interestLabels()),
+                        TextEntry::make('interests')->label('Čime bi voleo da se bavi')->state(fn (MembershipApplication $r) => $r->interestLabels() ?: null)->placeholder('Nije izabrano'),
                         TextEntry::make('message')->label('Poruka')->placeholder('Bez poruke.'),
                     ]),
                 Section::make('Obrada')

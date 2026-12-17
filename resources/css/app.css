@@ -167,6 +167,34 @@
         white-space: nowrap;
     }
 
+    /* A [data-guard] form keeps its button disabled until the required fields are filled. */
+    .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    /* While sending: spinner, button stays disabled (no double send). */
+    .btn.is-sending {
+        opacity: 1;
+        cursor: progress;
+    }
+
+    .btn.is-sending::before {
+        content: '';
+        width: 1em;
+        height: 1em;
+        border: 2px solid currentColor;
+        border-right-color: transparent;
+        border-radius: 999px;
+        animation: btn-spin 0.7s linear infinite;
+    }
+
+    @keyframes btn-spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
     /* Pastel red with navy text: the white-on-coral pair fails contrast. */
     .btn-join {
         background: var(--color-coral);
@@ -403,6 +431,10 @@
 
         .fx-scan {
             display: none;
+        }
+
+        .btn.is-sending::before {
+            animation: none;
         }
     }
 

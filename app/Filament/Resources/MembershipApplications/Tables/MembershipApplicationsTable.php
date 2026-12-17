@@ -23,7 +23,7 @@ class MembershipApplicationsTable
                     ->label('Ime i prezime')
                     ->searchable()
                     ->weight(fn (MembershipApplication $r) => $r->read_at ? null : FontWeight::Bold)
-                    ->description(fn (MembershipApplication $r) => "{$r->age} god., {$r->city}" . ($r->isMinor() ? ' · maloletan' : '')),
+                    ->description(fn (MembershipApplication $r) => "{$r->age} god." . ($r->city ? ", {$r->city}" : '') . ($r->isMinor() ? ' · maloletan' : '')),
                 TextColumn::make('interests')
                     ->label('Želi da se bavi')
                     ->state(fn (MembershipApplication $r) => $r->interestLabels())

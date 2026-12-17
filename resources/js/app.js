@@ -92,6 +92,70 @@ document.querySelectorAll('[data-join-form]').forEach((form) => {
     sync();
 });
 
+// Forms [data-guard]: the send button waits for the required fields, says what
+// is still missing, and shows a spinner while sending (no double send).
+// The server validates everything again; without JS the button simply works.
+document.querySelectorAll('form[data-guard]').forEach((form) => {
+    const button = form.querySelector('button[type="submit"]');
+    const status = form.querySelector('[data-guard-status]');
+    if (!button) return;
+
+    const labelOf = (field) => {
+        if (field.dataset.guardLabel) return field.dataset.guardLabel;
+        const label = field.id && form.querySelector(`label[for="${field.id}"]`);
+        // The first text node, without the required-field asterisk.
+        return (label?.firstChild?.textContent || field.placeholder || field.name).trim();
+    };
+
+    const missing = () => [...new Set([...form.elements]
+        .filter((field) => field.willValidate && !field.closest('[hidden]') && !field.checkValidity())
+        .map(labelOf))];
+
+    const update = () => {
+        if (button.classList.contains('is-sending')) return;
+        const list = missing();
+        button.disabled = list.length > 0;
+        if (status) status.textContent = list.length ? `${status.dataset.prefix} ${list.join(', ')}` : '';
+    };
+
+    // A server error disappears as soon as its field is fixed.
+    const clearError = (field) => {
+        if (!field.checkValidity()) return;
+        const box = field.closest('fieldset') || field.closest('label.check')?.parentElement || field.parentElement;
+        box?.querySelectorAll('.field-error').forEach((error) => error.remove());
+        field.removeAttribute('aria-invalid');
+        if (!form.querySelector('.field-error')) document.querySelector('[data-form-errors]')?.remove();
+    };
+
+    form.addEventListener('input', (event) => { clearError(event.target); update(); });
+    form.addEventListener('change', (event) => { clearError(event.target); update(); });
+
+    form.addEventListener('submit', (event) => {
+        if (missing().length) {
+            event.preventDefault();
+            update();
+            return;
+        }
+        button.classList.add('is-sending');
+        button.disabled = true;
+        button.setAttribute('aria-busy', 'true');
+        button.dataset.label = button.textContent;
+        button.textContent = button.dataset.sendingLabel || button.textContent;
+    });
+
+    // Back button (page restored from cache): the button must work again.
+    window.addEventListener('pageshow', () => {
+        if (button.classList.contains('is-sending')) {
+            button.classList.remove('is-sending');
+            button.removeAttribute('aria-busy');
+            button.textContent = button.dataset.label;
+        }
+        update();
+    });
+
+    update();
+});
+
 // Flash messages: bring the confirmation into view after a redirect ------
 const flash = document.querySelector('[data-flash]');
 if (flash && !window.location.hash) {

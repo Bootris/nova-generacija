@@ -245,7 +245,7 @@
                     <p class="mt-2 text-navy-100/85">{{ Setting::tr($site, 'newsletter_intro', '') }}</p>
                     <x-flash key="subscribed" :message="__('site.newsletter.success')" />
                     <x-form-expired form="forms.newsletter" />
-                    <form method="POST" action="{{ route('forms.newsletter') }}" class="mt-5" novalidate>
+                    <form method="POST" action="{{ route('forms.newsletter') }}" class="mt-5" novalidate data-guard>
                         @csrf
                         <input type="hidden" name="locale" value="{{ $locale }}">
                         <div class="hidden" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
@@ -256,12 +256,13 @@
                                 value="{{ $errors->newsletter->any() ? old('email') : '' }}"
                                 @if ($errors->newsletter->has('email')) aria-invalid="true" @endif
                                 class="field border-transparent sm:flex-1">
-                            <button type="submit" class="btn btn-join">{{ __('site.newsletter.submit') }}</button>
+                            <button type="submit" class="btn btn-join" data-sending-label="{{ __('site.forms.sending') }}">{{ __('site.newsletter.submit') }}</button>
                         </div>
                         <label class="check mt-3 text-sm text-navy-100/85">
-                            <input type="checkbox" name="consent" value="1" required>
+                            <input type="checkbox" name="consent" value="1" required data-guard-label="{{ __('site.forms.consent_short') }}">
                             <span>{!! __('site.forms.consent', ['link' => '<a href="' . lroute('privacy') . '" class="underline underline-offset-2 hover:text-white">' . e(__('site.forms.consent_link')) . '</a>']) !!}</span>
                         </label>
+                        <p class="mt-2 text-sm text-navy-100/85" data-guard-status data-prefix="{{ __('site.forms.missing') }}" aria-live="polite"></p>
                         @foreach ($errors->newsletter->all() as $error)
                             <p class="mt-2 text-sm text-coral">{{ $error }}</p>
                         @endforeach
